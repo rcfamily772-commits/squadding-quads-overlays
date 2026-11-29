@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161814">
+  <meta name="description" content="Turn a voice clip into an EdgeTX callout. Choose a radio event, convert to WAV and install it on your SD card.">
+  <title>SQ Callout Studio · Squadding Quads</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="../tools/"><b>SQ</b><span>SQUADDING QUADS<small>BLACK LABEL SOFTWARE</small></span></a>
+      <a class="back" href="../tools/">All tools</a>
+    </header>
+    <main>
+      <div class="mast">
+        <div class="kicker">EDGETX <i></i> AUDIO TOOLS</div>
+        <div class="title"><h1>Callout Studio<span>.</span></h1><span class="version">B 0.0.1</span></div>
+        <p>Put your voice on your radio. Drop in a clip, choose what triggers it and export it straight to EdgeTX.</p>
+      </div>
+      <div class="workbench">
+        <section class="panel source-panel" aria-labelledby="clip-title">
+          <div class="panel-head"><h2 id="clip-title">Voice clip</h2><span class="meta">AUDIO INPUT</span></div>
+          <div class="drop" id="drop">
+            <div class="scope"><canvas id="wave" aria-hidden="true"></canvas>
+              <div class="scope-text"><span id="scopeLabel">INPUT MONITOR</span><span id="duration">0.00 s</span></div></div>
+            <div class="file-area">
+              <strong id="clipName">Drop a voice clip here</strong>
+              <span id="clipDetails">WAV, MP3, M4A and other browser-supported audio</span>
+              <button type="button" id="browse">Choose clip</button>
+              <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm,.mp4,.mov" hidden>
+            </div>
+          </div>
+          <audio controls id="player" aria-label="Preview converted callout" hidden></audio>
+          <p id="audioMessage" role="status">Your clip stays on this device.</p>
+          <div class="format"><div><span>FORMAT</span><b>WAV / PCM</b></div><div><span>SAMPLE RATE</span><b>32 kHz</b></div><div><span>OUTPUT</span><b>16-bit mono</b></div></div>
+        </section>
+
+        <section class="panel" aria-labelledby="trigger-title">
+          <div class="panel-head"><h2 id="trigger-title">Callout trigger</h2><span class="meta">RADIO MAPPING</span></div>
+          <div class="form">
+            <label>What’s the clip for?
+              <select id="kind">
+                <optgroup label="Switch callouts"><option value="arm">Arm switch</option><option value="disarm">Disarm switch</option><option value="switch">Other physical switch</option></optgroup>
+                <optgroup label="Automatic model sounds"><option value="load">Model loaded</option><option value="logical">Logical switch</option><option value="mode">Flight mode</option><option value="pot">Stepped pot</option></optgroup>
+                <optgroup label="Voice pack"><option value="system">Radio system prompt</option><option value="track">Stock Play Track callout</option><option value="custom">Custom Play Track callout</option><option value="script">Lua script prompt</option></optgroup>
+              </select>
+            </label>
+            <label id="methodField">Playback method
+              <select id="method"><option value="auto">Automatically on this model</option><option value="track">Assign via Play Track</option></select>
+            </label>
+            <label id="modelField">Model name on the radio
+              <input type="text" id="model" maxlength="15" placeholder="e.g. Mario 5" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="pair" id="switchFields">
+              <label>Switch ID<input id="switchId" list="switchIds" maxlength="6" placeholder="e.g. SA" autocomplete="off" spellcheck="false"></label>
+              <datalist id="switchIds"></datalist>
+              <label>Switch position<select id="position"><option value="">Choose position</option><option value="up">Up</option><option value="mid">Middle</option><option value="down">Down</option></select></label>
+            </div>
+            <div id="logicFields" class="pair" hidden><label>Logical switch<select id="logic"></select></label><label>State<select id="logicState"><option value="on">True / on</option><option value="off">False / off</option></select></label></div>
+            <div id="modeFields" class="pair" hidden><label>Flight mode name<input type="text" id="flightMode" maxlength="10" placeholder="e.g. Cruise" autocomplete="off"></label><label>When<select id="modeState"><option value="on">Entering</option><option value="off">Leaving</option></select></label></div>
+            <div id="potFields" class="pair" hidden><label>Stepped pot<select id="pot"></select></label><label>Position<select id="step"></select></label></div>
+            <label id="customField" hidden>Track filename (up to 8 characters)<input type="text" id="custom" maxlength="8" placeholder="e.g. sendit" autocomplete="off" spellcheck="false"></label>
+            <div id="catalogueFields" hidden>
+              <label>Search prompts<input type="search" id="search" placeholder="Search by phrase or filename"></label>
+              <label>Matching prompts<select id="prompts"></select></label>
+              <small id="matches"></small>
+            </div>
+            <label>Radio voice language<select id="language"><option value="en-GB">English (UK) · en</option></select></label>
+            <p id="hint" class="hint"></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="export" aria-labelledby="export-title">
+        <div class="output-head"><h2 id="export-title">Radio output</h2><span id="ready" class="ready">Awaiting clip</span></div>
+        <div class="destination"><span>SD CARD PATH</span><code id="destination" aria-live="polite">Choose a model and switch position.</code></div>
+        <div class="actions"><button id="copy" class="primary" type="button" disabled>Copy to radio</button><button id="zip" type="button" disabled>Download SD ZIP</button><button id="wav" type="button" disabled>Download WAV</button></div>
+        <p id="usbHint"></p>
+        <p id="status" role="status"></p>
+        <div id="collision" class="collision" hidden><strong id="collisionName"></strong><div class="actions"><button type="button" id="backup">Download existing WAV</button><button type="button" id="replace">Replace existing file</button><button type="button" id="cancel">Cancel</button></div></div>
+      </section>
+      <details class="guide">
+        <summary>EdgeTX naming guide</summary>
+        <p>Automatic model callouts follow the EdgeTX 2.12.6 firmware. These examples use English and a model called Mario 5.</p>
+        <div class="table-wrap"><table><thead><tr><th>When it plays</th><th>Path on the SD card</th></tr></thead><tbody>
+          <tr><td>Radio starts</td><td>SOUNDS/en/SYSTEM/hello.wav</td></tr>
+          <tr><td>Telemetry lost</td><td>SOUNDS/en/SYSTEM/telemko.wav</td></tr>
+          <tr><td>Arm / disarm via Play Track</td><td>SOUNDS/en/armed.wav · SOUNDS/en/disarm.wav</td></tr>
+          <tr><td>Model loads</td><td>SOUNDS/en/Mario_5/name.wav</td></tr>
+          <tr><td>SA moves down</td><td>SOUNDS/en/Mario_5/SA-down.wav</td></tr>
+          <tr><td>Logical switch 1 becomes true</td><td>SOUNDS/en/Mario_5/L1-on.wav</td></tr>
+          <tr><td>Leaves the Cruise flight mode</td><td>SOUNDS/en/Mario_5/Cruise-off.wav</td></tr>
+          <tr><td>Stepped pot 1 reaches position 6</td><td>SOUNDS/en/Mario_5/S16.wav</td></tr>
+        </tbody></table></div>
+        <p>The firmware looks for the model folder with underscores first, then tries spaces. Direct copy recognises an existing folder with spaces. When extracting a ZIP, merge the WAV into the model’s existing folder if it uses spaces.</p>
+        <p>Use the board’s original switch ID, even if you renamed the switch. Choose a position that exists on your radio. After copying, safely eject the radio and reload the model or restart EdgeTX.</p>
+        <p>The searchable catalogue includes language-specific stock tracks, system sounds, numbers, units and the Lua prompts listed by each voice pack. Hardware, installed scripts and firmware determine which events play.</p>
+        <div class="references"><a href="https://github.com/EdgeTX/edgetx/blob/v2.12.6/radio/src/model_audio.cpp">Model filename rules</a><a href="https://github.com/EdgeTX/edgetx/blob/v2.12.6/radio/src/audio.cpp">System sound rules</a><a href="https://github.com/EdgeTX/edgetx-sdcard-sounds/tree/dee92eb5f785931da621adb26f18578c0d401ed9/voices">Voice-pack source</a><a href="catalogues/LICENSE.txt">Catalogue licence</a></div>
+      </details>
+    </main>
+    <footer><span>Squadding Quads</span><a href="../radio-toolbox/">Radio Toolbox</a></footer>
+  </div>
+</body>
+</html>
