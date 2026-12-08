@@ -1,0 +1,38 @@
+:root {
+  --ink: #13272a;
+  --muted: #486065;
+  --paper: #f4f7f3;
+  --line: #c5d5ce;
+  --night: #101c20;
+  --cream: #eff7f4;
+  --gold: #ffe95d;
+  --red: #006c6e;
+}
+
+.analog-cover { background: var(--night); color: var(--cream); }
+.analog-hero { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(18px, 4vw, 64px); align-items: center; padding-block: clamp(30px, 4.7vw, 66px); }
+.analog-title h1 { text-transform: none; letter-spacing: -.065em; line-height: .92; margin-block: 20px; }
+.analog-title h1 b { color: #97f874; }
+.analog-title h1 i { color: #6ce0de; }
+.analog-title .edition, .analog-title .file-size { color: #c4d8d1; }
+.analog-title .version { border-color: #739992; }
+.analog-title .file-size { margin-top: 12px; }
+.analog-art img { width: 100%; height: auto; border-radius: 5px; }
+.board-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; text-underline-offset: 4px; }
+.board-link:hover { color: var(--gold); }
+.display-frame, .viewer { background: #203233; border-color: #334b49; }
+.frame { background: var(--night); border-color: #0c1a1a; }
+.resolution { color: #bcd2cd; }
+.install-band { background: #e8efeb; }
+.pack-info { background: #f7faf6; }
+.install p, code { color: #3a5051; }
+.install-steps li::before { background: #193735; }
+
+@media (max-width: 670px) {
+  .analog-hero { grid-template-columns: 1fr; gap: 18px; padding-block: 22px 26px; }
+  .analog-art { grid-row: 1; }
+  .analog-title h1 { margin: 10px 0; font-size: clamp(42px, 10.4vw, 64px); }
+  .analog-title h1 span { margin: 0; }
+  .analog-title h1 br { display: none; }
+  .analog-title .download-row { gap: 8px 18px; }
+}
