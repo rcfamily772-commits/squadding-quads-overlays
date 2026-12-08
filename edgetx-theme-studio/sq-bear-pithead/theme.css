@@ -1,0 +1,47 @@
+:root {
+  --ink: #1e302c;
+  --muted: #505f57;
+  --paper: #faf4e8;
+  --line: #d1c7ae;
+  --night: #14262a;
+  --cream: #fff3d8;
+  --gold: #ffd360;
+  --red: #624d26;
+}
+
+.pit-cover { background: var(--night); color: var(--cream); }
+.pit-hero { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(18px, 4vw, 64px); align-items: center; padding-block: clamp(30px, 4.7vw, 66px); }
+.pit-title h1 { text-transform: none; letter-spacing: -.055em; line-height: .95; margin-block: 20px; }
+.pit-title h1 span { color: #e9bc76; }
+.pit-title .edition, .pit-title .file-size { color: #c9d2bd; }
+.pit-title .version { border-color: #819889; }
+.pit-title .file-size { margin-top: 12px; }
+.pit-title .intro a, .board-link { text-underline-offset: 4px; }
+.board-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; }
+.board-link:hover, .pit-title .intro a:hover { color: var(--gold); }
+.motion-preview { display: block; overflow: hidden; border: 1px solid #657267; border-radius: 5px; text-decoration: none; background: #102021; }
+.motion-preview img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+.motion-controls { display: flex; flex-wrap: wrap; gap: 2px 14px; justify-content: space-between; align-items: center; min-height: 46px; padding: 8px 14px; background: #213638; }
+#motion-action { color: var(--gold); font-weight: 700; font-size: 14px; }
+.motion-preview:hover #motion-action { text-decoration: underline; text-underline-offset: 3px; }
+.motion-format { color: var(--cream); font-size: 12px; }
+.display-frame, .viewer { background: #263b40; border-color: #44595a; }
+.frame { background: var(--night); border-color: #1c2d30; }
+.resolution { color: #cdd0b6; }
+.install-band { background: #f0eada; }
+.pack-info { background: #fcf7eb; }
+.install p, code { color: #435449; }
+.install-steps li::before { background: #213638; }
+.widget-install { padding-top: 18px; border-top: 1px solid var(--line); }
+.widget-install h3 { margin-bottom: 7px; font-size: 21px; }
+.widget-install ol { margin-top: 12px; padding-left: 20px; font-size: 14px; line-height: 1.62; color: #435449; }
+.widget-install li + li { margin-top: 6px; }
+
+@media (max-width: 670px) {
+  .pit-hero { grid-template-columns: 1fr; gap: 18px; padding-block: 22px 26px; }
+  .motion-preview { grid-row: 1; }
+  .pit-title h1 { margin: 10px 0; font-size: clamp(42px, 10.4vw, 64px); }
+  .pit-title h1 span { margin: 0; }
+  .pit-title h1 br { display: none; }
+  .pit-title .download-row { gap: 8px 18px; }
+}

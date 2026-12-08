@@ -4,6 +4,7 @@
 
 | Theme | Release | Download |
 | --- | --- | --- |
+| [SQ Bear Pithead](sq-bear-pithead/) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Bear-Pithead-EdgeTX-v0.0.1.zip) |
 | [I Love AnalOG](i-love-analog/) | 0.0.1 | [Universal colour-radio ZIP](downloads/I-Love-AnalOG-EdgeTX-v0.0.1.zip) |
 | [Angry Karen](angry-karen/) | 0.0.2 | [Universal colour-radio ZIP](downloads/Angry-Karen-EdgeTX-Theme-Pack.zip) |
 

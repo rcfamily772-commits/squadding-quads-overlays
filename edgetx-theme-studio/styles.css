@@ -187,6 +187,13 @@ footer { background: #151316; color: #e2d6d4; }
 .catalogue-entry.analogue { --night: #102022; --gold: #6ce0de; --cream: #eff7f4; }
 .analogue .catalogue-art img { object-position: center 48%; }
 .analogue .entry-version, .analogue .catalogue-meta, .analogue .catalogue-caption { color: #c9dfdc; }
+.catalogue-entry.pithead { --night: #14262a; --gold: #e9bc76; --cream: #fff3d8; }
+.pithead .entry-version, .pithead .catalogue-meta, .pithead .catalogue-caption { color: #e3d9bf; }
+@media (min-width: 1100px) {
+  .catalogue { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .catalogue .catalogue-body { padding: clamp(22px, 2vw, 30px); }
+  .catalogue .catalogue-body h2 { font-size: clamp(37px, 3vw, 48px); }
+}
 .catalogue-art:focus-visible { outline-offset: -5px; }
 .catalogue-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(24px, 2.5vw, 38px); }
 .entry-version, .catalogue-meta { font: 600 12px/1.5 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .035em; color: #e2c9d0; }
