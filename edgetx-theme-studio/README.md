@@ -26,7 +26,7 @@ See [EdgeTX radio display mappings](https://github.com/EdgeTX/edgetx-sdcard/blob
 2. Eject the drive and restart the radio. Open **Radio Settings → Themes**, long-press **Angry Karen** and choose **Set Active**.
 3. For optional startup and shutdown art, back up any existing `/IMAGES/splash.png` and `/IMAGES/shutdown.png`, then copy the corresponding pair for your screen size into `/IMAGES/`. The ZIP also includes optional model pictures.
 
-The theme page includes a wallpaper preview for each size and original screenshots from the EdgeTX 2.12.2 Jumper T22 simulator.
+The theme page includes a native wallpaper and a home-screen capture at each size. The EdgeTX 2.12.6 simulators for the FlySky PA01, FlySky NV14, RadioMaster TX16S, Jumper T22 and RadioMaster TX16S Mk3 rendered the theme with its full palette. The interface gallery uses the original EdgeTX 2.12.2 T22 captures.
 
 ### Preview locally
 
