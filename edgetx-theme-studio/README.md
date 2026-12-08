@@ -1,29 +1,33 @@
-# Squadding Quads EdgeTX Theme Studio
+# Squadding Quads EdgeTX Theme Library
 
-[Open the studio](https://rcfamily772-commits.github.io/squadding-quads-overlays/edgetx-theme-studio/) · [Browse the toolkit](https://rcfamily772-commits.github.io/squadding-quads-overlays/tools/)
+[Open the library](https://rcfamily772-commits.github.io/squadding-quads-overlays/edgetx-theme-studio/) · [Black Label Toolkit](../tools/)
 
-## v0.0.1 · Angry Karen
+| Theme | Release | Download |
+| --- | --- | --- |
+| [Angry Karen](angry-karen/) | 0.0.2 | [Universal colour-radio ZIP](downloads/Angry-Karen-EdgeTX-Theme-Pack.zip) |
 
-“An official noise complaint from the flying field.”
+## Angry Karen
 
-[Download the Angry Karen theme pack](downloads/Angry-Karen-EdgeTX-Theme-Pack.zip). The ZIP includes all 13 EdgeTX interface colours, five colour-screen wallpaper sizes, optional Jumper T22 startup and shutdown artwork, and model pictures for the SpeedyBee Mario 5 White, TBS Chupito and GEPRC TinyGO 2. The four radio screenshots were captured in the EdgeTX 2.12.2 Jumper T22 simulator.
+The same `THEMES/AngryKaren` folder works across the five display sizes in the [EdgeTX theme specification](https://github.com/EdgeTX/themes/blob/main/structure.md). It contains the 13 interface colours, theme selector artwork and a native wallpaper for each size. The Quick Menu colours apply on EdgeTX 2.12 and later.
 
-### Install on a Jumper T22
+| Display | Example radio | Optional power artwork |
+| --- | --- | --- |
+| 320 × 240 | RadioMaster GX10 | `OPTIONAL/320x240/IMAGES/` |
+| 320 × 480 (portrait) | FlySky NV14 | `OPTIONAL/320x480/IMAGES/` |
+| 480 × 272 | RadioMaster TX16S Mk II | `OPTIONAL/480x272/IMAGES/` |
+| 480 × 320 | Jumper T22 | `OPTIONAL/480x320/IMAGES/` |
+| 800 × 480 | RadioMaster TX16S Mk3 | `OPTIONAL/800x480/IMAGES/` |
 
-1. Extract the ZIP. Power on the T22, connect a USB data cable and choose **USB Storage**.
-2. On the drive containing `RADIO` and `MODELS`, copy `THEMES/AngryKaren` into the existing `THEMES` directory. The resulting file path should be `/THEMES/AngryKaren/theme.yml`.
-3. Eject the drive, disconnect the cable and restart. Hold **SYS**, open **Themes**, long-press **Angry Karen** and choose **Set Active**.
+See [EdgeTX radio display mappings](https://github.com/EdgeTX/edgetx-sdcard/blob/master/sdcard.json) to identify another model.
 
-The included `START-HERE.txt` covers the optional images, the home screen layout and switching back to your previous theme.
+### Install
 
-### Run the studio
+1. Extract the ZIP. On the radio storage volume that contains `RADIO` and `MODELS`, copy the extracted `AngryKaren` folder into `THEMES`. The installed path is `/THEMES/AngryKaren/theme.yml`.
+2. Eject the drive and restart the radio. Open **Radio Settings → Themes**, long-press **Angry Karen** and choose **Set Active**.
+3. For optional startup and shutdown art, back up any existing `/IMAGES/splash.png` and `/IMAGES/shutdown.png`, then copy the corresponding pair for your screen size into `/IMAGES/`. The ZIP also includes optional model pictures.
 
-Serve this directory with any static web server. For a local preview, run `python3 -m http.server 8000` here and open `http://localhost:8000/`. GitHub Pages can serve the same files directly from the root of the default branch.
+The theme page includes a wallpaper preview for each size and original screenshots from the EdgeTX 2.12.2 Jumper T22 simulator.
 
-The gallery uses the original simulator screenshots. Each preview also opens as a standalone image when JavaScript is disabled.
+### Preview locally
 
-**Release archive SHA-256**
-
-```text
-38ecb8fa0c9788304d772713f69a9a22c236e2c63305f770bd78c27a608e8ce8
-```
+Run `python3 -m http.server 8000` from the repository root and visit `http://localhost:8000/edgetx-theme-studio/`.

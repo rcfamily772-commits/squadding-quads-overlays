@@ -166,3 +166,61 @@ footer { background: #151316; color: #e2d6d4; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* Catalogue */
+.library { min-height: 100vh; display: flex; flex-direction: column; }
+.library-main { flex: 1; padding-block: clamp(38px, 6.3vw, 85px) clamp(40px, 6vw, 78px); }
+.library-intro { padding-bottom: clamp(26px, 3.3vw, 44px); }
+.library-intro h1 {
+  margin: 0 0 18px; font-size: clamp(47px, 6.2vw, 84px);
+  line-height: .98; letter-spacing: -.075em; text-transform: none;
+}
+.library-intro h1 span { color: var(--ink); }
+.library-intro p { max-width: 615px; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.52; }
+.catalogue-entry {
+  display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden;
+  border: 1px solid #342738; border-radius: 5px; background: var(--night); color: var(--cream);
+}
+.catalogue-art { display: block; min-width: 0; background: #211020; }
+.catalogue-art img { width: 100%; height: 100%; object-fit: cover; object-position: 62% center; }
+.catalogue-art:focus-visible { outline-offset: -5px; }
+.catalogue-body { padding: clamp(26px, 4vw, 55px); align-self: center; }
+.entry-version, .catalogue-meta { font: 600 12px/1.5 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .035em; color: #e2c9d0; }
+.catalogue-body h2 { margin-top: 13px; font-size: clamp(36px, 4.4vw, 68px); line-height: 1; }
+.catalogue-body h2 a, .studio-name, .edition a { text-decoration: none; }
+.catalogue-body h2 a:hover, .studio-name[href]:hover, .edition a:hover { text-decoration: underline; text-underline-offset: .13em; }
+.catalogue-caption { margin-top: 12px; color: #f1dfcd; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.45; }
+.catalogue-meta { margin-top: 20px; }
+.catalogue-meta span { padding-inline: 4px; color: #aa8293; }
+.entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 21px; }
+.entry-download { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; text-underline-offset: 4px; }
+.entry-download:hover { color: var(--gold); }
+.legacy-links { margin-top: 1rem; }
+
+/* Native wallpaper gallery */
+.display-band { padding-block: clamp(30px, 4.4vw, 62px); border-bottom: 1px solid var(--line); }
+.display-band .heading-row { margin-bottom: 12px; }
+.section-intro { max-width: 685px; color: var(--muted); font-size: 15px; line-height: 1.56; }
+.display-list { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.display-choice { display: block; height: 100%; text-decoration: none; }
+.display-frame { display: flex; align-items: center; justify-content: center; height: clamp(102px, 10.4vw, 145px); padding: 10px; background: #302531; border-radius: 3px; }
+.display-frame img { width: 100%; height: 100%; object-fit: contain; }
+.display-size { display: block; margin: 12px 0 4px; font-size: 17px; font-weight: 750; }
+.radio-examples { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.display-choice:hover .display-size { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 800px) {
+  .catalogue-body { padding: 24px; }
+  .display-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .display-frame { height: 126px; }
+}
+@media (max-width: 670px) {
+  .library-intro h1 { margin-left: 0; font-size: clamp(42px, 8.9vw, 59px); }
+  .library-intro h1 span { margin: 0; }
+  .catalogue-entry { grid-template-columns: minmax(0, 1fr); }
+  .catalogue-art img { aspect-ratio: 2 / 1; height: auto; object-position: 50% 37%; }
+  .catalogue-body { padding: 23px 21px; }
+  .catalogue-body h2 { margin-top: 8px; }
+  .catalogue-meta { margin-top: 16px; }
+  .display-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .display-frame { height: clamp(90px, 25vw, 145px); }
+}
