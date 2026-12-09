@@ -3,7 +3,7 @@
 const buttons = [...document.querySelectorAll('[data-filter]')];
 const cards = [...document.querySelectorAll('.tool')];
 const search = document.getElementById('search');
-const review = document.getElementById('review-result');
+const reviews = [...document.querySelectorAll('[data-review-result]')];
 let category = 'all';
 
 function filter() {
@@ -16,12 +16,18 @@ function filter() {
     if (match) visible++;
   }
 
-  const showReview = review && category === 'all' && words.length > 0
-    && words.every(word => review.dataset.keywords.includes(word));
-  if (review) review.hidden = !showReview;
+  let matchingReviews = 0;
+  for (const review of reviews) {
+    const match = category === 'all' && words.length > 0
+      && words.every(word => review.dataset.keywords.includes(word));
+    review.hidden = !match;
+    if (match) matchingReviews++;
+  }
   const count = visible + (visible === 1 ? ' tool' : ' tools');
-  document.getElementById('count').textContent = showReview ? count + ' · 1 matching review' : count + ' available';
-  document.getElementById('empty').hidden = visible !== 0 || Boolean(showReview);
+  document.getElementById('count').textContent = matchingReviews
+    ? count + ' · ' + matchingReviews + (matchingReviews === 1 ? ' matching review' : ' matching reviews')
+    : count + ' available';
+  document.getElementById('empty').hidden = visible + matchingReviews > 0;
   buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
 }
 

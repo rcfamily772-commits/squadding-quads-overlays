@@ -2,7 +2,10 @@
 
 ## Squadding Quads reviews
 
-[Browse and search FPV reviews](https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/) or read the [DJI Goggles 3 VISOR Analog Mod review](https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/dji-goggles-3-visor-analog-mod/).
+[Browse and search FPV reviews](https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/)
+
+- [DJI Goggles 3 VISOR v0.3.120 vs HDZero BoxPro vs rapidFIRE](https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/visor-v0-3-120-vs-hdzero-boxpro-vs-rapidfire/)
+- [DJI Goggles 3 VISOR Analog Mod review](https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/dji-goggles-3-visor-analog-mod/)
 
 ## Squadding Quads Tools
 
