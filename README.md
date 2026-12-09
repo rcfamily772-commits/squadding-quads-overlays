@@ -1,5 +1,9 @@
 # Squadding Quads — OBS Overlays
 
+## Squadding Quads reviews
+
+[Browse and search FPV reviews](https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/) or read the [DJI Goggles 3 VISOR Analog Mod review](https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/dji-goggles-3-visor-analog-mod/).
+
 ## Squadding Quads Tools
 
 [Open the complete Black Label software collection](https://rcfamily772-commits.github.io/squadding-quads-overlays/tools/): Pack Lottery, Wallpaper Shuffle, RF Doctor, LiPo Butler, OSD Studio, EdgeTX Test Bench OBS Glass Overlays and [SQ Radio Toolbox v1.0](https://rcfamily772-commits.github.io/squadding-quads-overlays/radio-toolbox/).
