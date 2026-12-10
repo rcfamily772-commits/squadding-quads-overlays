@@ -6,7 +6,7 @@
   <title>OSD Font Lab | Squadding Quads</title>
   <link rel="canonical" href="https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/">
   <link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="lab.css?v=1">
-  <script defer src="preview.js?v=2"></script><script type="module" src="setup.mjs?v=3"></script><script type="module" src="lab.mjs"></script>
+  <script defer src="preview.js?v=2"></script><script type="module" src="setup.mjs?v=3"></script><script type="module" src="lab.mjs?v=2"></script>
 </head>
 <body>
 <header><div class="bar"><a class="brand" href="../tools/"><b class="sq">SQ</b><span>Squadding Quads<small>Black Label Toolkit</small></span></a><nav aria-label="Main"><a href="#fonts">Fonts</a><a href="#setup">Karen setup</a><a href="../tools/">All tools ↗</a></nav></div></header>
@@ -15,9 +15,9 @@
 <section class="collection" id="fonts" aria-labelledby="collection-title"><div class="section-head"><h2 id="collection-title">Select a font</h2><span id="font-count"></span></div><div id="font-list" class="font-list" role="group" aria-label="Font selection"></div></section>
 <noscript><p>Enable JavaScript for the previews and USB uploader. You can also <a href="downloads/SQ-Full-Send-Analogue-Pack-v1.zip">download Full Send</a> or <a href="downloads/SQ-Angry-Karen-Pack.zip">download Angry Karen</a>.</p></noscript>
 <section class="workbench" aria-label="Selected font">
-  <div class="monitor"><div class="monitor-head"><span class="monitor-label">FONT MONITOR</span><div class="switch-view" role="group" aria-label="Preview mode"><button type="button" id="specimen" aria-pressed="true">Specimen</button><button type="button" id="flight" aria-pressed="false">Flight view</button></div></div>
-  <div class="display" id="display" data-mode="specimen"><canvas id="monitor-canvas" width="360" height="156" aria-label="Selected font preview" role="img"></canvas></div>
-  <div class="monitor-foot"><span id="monitor-caption">12 × 18 px per glyph</span><span>256 GLYPHS</span></div></div>
+  <div class="monitor"><div class="monitor-head"><span class="monitor-label">FONT MONITOR</span><div class="switch-view" role="group" aria-label="Preview mode"><button type="button" id="flight" aria-pressed="true">Flight view</button><button type="button" id="specimen" aria-pressed="false">Specimen</button></div></div>
+  <div class="display" id="display" data-mode="flight"><canvas id="monitor-canvas" width="360" height="156" aria-label="Selected font preview" role="img"></canvas></div>
+  <div class="monitor-foot"><span id="monitor-caption">SQ field footage · simulated telemetry</span><span>256 GLYPHS</span></div></div>
   <div class="install"><p class="kicker" id="selected-kind">ANALOGUE FONT</p><h2 id="selected-name">Full Send</h2><p class="description" id="description"></p>
   <p class="bench-note">Props off, quad disarmed. Close Betaflight App or Configurator, then connect the quad by USB. Upload replaces the current font and restarts the FC.</p>
   <button type="button" class="button hot" id="install-font" disabled><span aria-hidden="true">↑</span> Upload font to quad</button>

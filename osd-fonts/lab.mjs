@@ -6,7 +6,7 @@ const byId = id => document.getElementById(id);
 const list = byId('font-list'), canvas = byId('monitor-canvas'), status = byId('install-status');
 const upload = byId('install-font'), save = byId('save-mcm'), progress = byId('progress');
 const available = window.isSecureContext && !!navigator.serial;
-let selected, activeFont, downloadUrl, mode = 'specimen', busy = false;
+let selected, activeFont, downloadUrl, mode = byId('display').dataset.mode, busy = false;
 const prepared = new Map();
 
 function makeAtlas(font) {
