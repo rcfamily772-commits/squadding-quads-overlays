@@ -2,23 +2,23 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#141615"><meta name="description" content="Preview Squadding Quads flight fonts and upload them directly to a compatible Betaflight analogue quad over USB. Includes the Angry Karen throttle portrait.">
+  <meta name="theme-color" content="#141615"><meta name="description" content="Preview Squadding Quads flight fonts and upload them directly to a compatible Betaflight analogue quad over USB. Includes the CAA Bandit arming card and Angry Karen throttle portrait.">
   <title>OSD Font Lab | Squadding Quads</title>
   <link rel="canonical" href="https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/">
-  <link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="lab.css?v=2">
-  <script defer src="preview.js?v=2"></script><script type="module" src="setup.mjs?v=3"></script><script type="module" src="lab.mjs?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="lab.css?v=3">
+  <script defer src="preview.js?v=2"></script><script type="module" src="setup.mjs?v=3"></script><script type="module" src="lab.mjs?v=4"></script>
 </head>
 <body>
 <header><div class="bar"><a class="brand" href="../tools/"><b class="sq">SQ</b><span>Squadding Quads<small>Black Label Toolkit</small></span></a><nav aria-label="Main"><a href="#fonts">Fonts</a><a href="#setup">Karen setup</a><a href="../tools/">All tools ↗</a></nav></div></header>
 <main>
-<section class="lab-title"><div><p class="kicker">BLACK LABEL SOFTWARE <span>/</span> v0.0.2</p><h1>OSD Font Lab<span>.</span></h1></div><p>Pair flight lettering with a Squadding Quads or Angry Karen boot screen. Preview it here, then upload it to your Betaflight analogue quad.</p></section>
+<section class="lab-title"><div><p class="kicker">BLACK LABEL SOFTWARE <span>/</span> v0.0.3</p><h1>OSD Font Lab<span>.</span></h1></div><p>Preview flight lettering and boot screens, or try the CAA Bandit arming card. Upload your chosen font to a Betaflight analogue quad.</p></section>
 <section class="collection" id="fonts" aria-labelledby="collection-title"><div class="section-head"><h2 id="collection-title">Select a font</h2><span id="font-count"></span></div><div id="font-list" class="font-list" role="group" aria-label="Squadding Quads fonts"></div>
 <div class="retro-picker">
   <label for="retro-search">Search the retro catalogue<input id="retro-search" type="search" placeholder="IBM VGA, Amiga, Terminus…" autocomplete="off"></label>
   <label for="retro-font">RotorDeck fonts <span id="retro-count" role="status"></span><select id="retro-font" disabled><option value="">Loading catalogue…</option></select></label>
 </div>
 <p id="catalogue-error" hidden>Could not load the retro catalogue. <button type="button" id="retry-catalogue">Retry</button></p></section>
-<noscript><p>Enable JavaScript for the previews and USB uploader. You can also <a href="downloads/SQ-Full-Send-Analogue-Pack-v1.zip">download Full Send</a> or <a href="downloads/SQ-Angry-Karen-Pack.zip">download Angry Karen</a>.</p></noscript>
+<noscript><p>Enable JavaScript for the previews and USB uploader. You can also <a href="downloads/SQ-Full-Send-Analogue-Pack-v1.zip">download Full Send</a>, <a href="downloads/SQ-CAA-Bandit-Pack-v0.0.1.zip">download CAA Bandit</a> or <a href="downloads/SQ-Angry-Karen-Pack.zip">download Angry Karen</a>.</p></noscript>
 <section class="workbench" aria-label="Selected font">
   <div class="monitor"><div class="monitor-head"><span class="monitor-label">FONT MONITOR</span><div class="switch-view" role="group" aria-label="Preview mode"><button type="button" id="flight" aria-pressed="true">Flight view</button><button type="button" id="specimen" aria-pressed="false">Specimen</button><button type="button" id="boot" aria-pressed="false">Boot screen</button></div></div>
   <div class="display" id="display" data-mode="flight"><canvas id="monitor-canvas" width="360" height="156" aria-label="Selected font preview" role="img"></canvas></div>
@@ -26,13 +26,21 @@
   <div class="install"><p class="kicker" id="selected-kind">ANALOGUE FONT</p><h2 id="selected-name">Full Send</h2><p class="description" id="description"></p>
   <p id="font-credit" hidden><a id="source-page" target="_blank" rel="noopener">RotorDeck font page ↗</a> · <a href="retro/NOTICES.txt">Font credits &amp; licences</a></p>
   <label class="boot-label" for="boot-choice">Boot screen<select id="boot-choice"><option value="sq">Squadding Quads</option><option value="karen">Angry Karen</option></select></label>
+  <div id="bandit-setup" hidden>
+    <p><b>Enable the arm screen</b><br>After installing the font, paste these lines into the Betaflight CLI.</p>
+    <pre><code>set osd_logo_on_arming = ON
+set osd_logo_on_arming_duration = 10
+save</code></pre>
+    <p><a href="downloads/SQ-CAA-Bandit-Arm.png">View the arm card</a>. The Bandit also appears at startup. The pack includes digital fonts and optional layouts for voltage, link quality, Timer 2, flight mode and warnings.</p>
+    <details><summary>Switching from the Karen throttle setup?</summary><p>Disable its OSD Profile Selection adjustment, select your normal flight profile and hide the four Karen Custom Message elements on profiles you use.</p></details>
+  </div>
   <p class="bench-note">Props off, quad disarmed. Close Betaflight App or Configurator, then connect the quad by USB. Upload replaces the current font and restarts the FC.</p>
   <button type="button" class="button hot" id="install-font" disabled><span aria-hidden="true">↑</span> Upload font to quad</button>
   <progress id="progress" max="256" value="0" hidden aria-label="Font upload progress"></progress><p role="status" id="install-status">Loading font…</p><button type="button" id="retry-font" hidden>Retry font</button>
   <div class="resources"><a id="save-mcm" download>Download .mcm ↓</a><a id="style-extra" href="downloads/SQ-Full-Send-Analogue-Pack-v1.zip" download>Full Send pack ↓</a></div>
   <a id="trigger-link" href="#setup" hidden>Set up Karen’s 95% throttle trigger →</a></div>
 </section>
-<details class="compat" id="compatibility"><summary>USB compatibility & digital goggles</summary><div class="content"><p>Direct upload uses Web Serial in desktop Chrome or Edge. It requires Betaflight and a detected MAX7456-compatible analogue OSD. Some boards need a LiPo to power the OSD chip. Remove the props first. If the browser cannot open the port, close any other serial connection and check the USB data cable.</p><p>For a manual analogue install, download the selected .mcm and use Betaflight → OSD → Font Manager → Load Font File → Upload Font. Keep your previous font file if you want to restore it.</p><p>For HDZero, Walksnail Avatar or DJI FPV Goggles V1/V2 with WTFOS, <a href="downloads/SQ-Angry-Karen-Pack.zip" download>download the Angry Karen digital pack</a> and follow the <a href="#install-system">goggles instructions</a>. The other launch fonts are analogue editions.</p></div></details>
+<details class="compat" id="compatibility"><summary>USB compatibility & digital goggles</summary><div class="content"><p>Direct upload uses Web Serial in desktop Chrome or Edge. It requires Betaflight and a detected MAX7456-compatible analogue OSD. Some boards need a LiPo to power the OSD chip. Remove the props first. If the browser cannot open the port, close any other serial connection and check the USB data cable.</p><p>For a manual analogue install, download the selected .mcm and use Betaflight → OSD → Font Manager → Load Font File → Upload Font. Keep your previous font file if you want to restore it.</p><p>For HDZero, Walksnail Avatar or DJI FPV Goggles V1/V2 with WTFOS, <a href="downloads/SQ-Angry-Karen-Pack.zip" download>download the Angry Karen digital pack</a> and follow the <a href="#install-system">goggles instructions</a>. The <a href="downloads/SQ-CAA-Bandit-Pack-v0.0.1.zip" download>CAA Bandit pack</a> includes its own digital fonts and setup guide.</p></div></details>
 <section class="demo" id="preview"><div><p class="kicker">THROTTLE PREVIEW</p><h2>Karen throttle preview</h2><p>Move through 95% to bring Karen into the centre of this NTSC sample. Analogue uses a black-and-white dot pattern for grey. Digital uses neutral grey tones.</p><label for="throttle">Commanded throttle <output id="throttle-value" for="throttle">95%</output></label><input type="range" id="throttle" min="0" max="100" value="95" step="1"><div class="opts"><label>Display <select id="renderer"><option value="analogue">Analogue</option><option value="digital">Digital</option></select></label><label><input type="checkbox" id="blink"> Repeated flash</label></div></div><div class="screen"><img src="flight.png" alt="Example Betaflight layout above a lake"><img id="face" src="karen-analogue.png?v=2" alt="Angry Karen throttle overlay"></div></section>
 <section id="setup"><p class="kicker">INSTALLATION</p><h2>Get Karen into your goggles.</h2><p class="lead">Use a Betaflight build with four positionable Custom Message elements and OSD profiles. The portrait writer requires MSP API 1.47 or later. Full Send by itself only needs a compatible analogue OSD.</p><p><b>Already using Angry Karen?</b> Install the updated font for your display, then use <a href="#centre-portrait">Centre portrait</a>. Your existing throttle mix and portrait text already work with this edition.</p>
 <details id="install-system" open><summary>1. Install the font for your video system</summary><div class="content"><table><thead><tr><th>Video system</th><th>Install</th></tr></thead><tbody>

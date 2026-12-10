@@ -11,3 +11,9 @@ body{background:var(--bg)}header{background:#191c18}.bar{padding:15px 0}.brand{d
 #retry-font,#retry-catalogue{font:inherit;color:var(--hot);border:0;text-decoration:underline;background:transparent;cursor:pointer}
 .resources a:not([href]){opacity:.5;pointer-events:none}
 @media(max-width:530px){.retro-picker{grid-template-columns:1fr;gap:7px}.switch-view button{padding:6px}.monitor-head{gap:4px}}
+
+@media(min-width:850px){.font-list{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#bandit-setup{font-size:13px;line-height:1.5;margin:0 0 14px}
+#bandit-setup p{margin:8px 0}
+#bandit-setup pre{white-space:pre-wrap;padding:9px 12px;background:#161915;border-left:2px solid var(--hot);margin:8px 0}
+#bandit-setup summary{font-size:12px;padding:7px 0}

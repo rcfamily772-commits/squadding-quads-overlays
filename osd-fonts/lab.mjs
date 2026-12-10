@@ -1,4 +1,4 @@
-import {catalogue, loadFont, writeMcm, glyphCount, recordSize} from './catalogue.mjs';
+import {catalogue, loadFont, writeMcm, glyphCount, recordSize} from './catalogue.mjs?v=3';
 import {getRetroStyles, getLetters, applyLetters, collections} from './retro.mjs';
 import {withBoot, bootNames} from './boot.mjs';
 import {openConnection} from './serial.mjs';
@@ -13,6 +13,7 @@ const originals = new Map();
 const search = byId('retro-search'), picker = byId('retro-font'), bootChoice = byId('boot-choice');
 let retroStyles = [], revision = 0, lastRetro;
 const captions = {flight:'SQ field footage · simulated telemetry', specimen:'12 × 18 px per glyph', boot:'Betaflight startup logo · 288 × 72 px'};
+let armPreviewTimer;
 const initial = new URLSearchParams(location.search);
 if (Object.hasOwn(bootNames, initial.get('boot'))) bootChoice.value = initial.get('boot');
 
@@ -54,20 +55,26 @@ function render() {
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
   const atlas = activeFont.atlas, karen = selected.id === 'angry-karen';
-  if (mode === 'flight' || mode === 'boot') {
+  const bandit = selected.id === 'caa-bandit';
+  if (mode === 'flight' || mode === 'boot' || mode === 'arm') {
     if (field.naturalWidth) ctx.drawImage(field, 116,0,286,132,0,0,w,h);
   }
-  if (mode === 'boot') {
+  if (mode === 'boot' || mode === 'arm') {
+    // Betaflight draws the four logo rows above the ARMED row.
+    const scale = mode === 'arm' ? Math.min(1, h / 145) : 1;
+    const top = mode === 'arm' ? Math.max(0, Math.floor(h/2 - 90*scale)) : Math.floor((h-72)/2);
+    const left = (w - 288*scale) / 2;
     for (let row = 0; row < 4; row++) {
       for (let col = 0; col < 24; col++) {
-        glyph(ctx,atlas,160+row*24+col,36+col*12,Math.floor((h-72)/2)+row*18);
+        glyph(ctx,atlas,160+row*24+col,left+col*12*scale,top+row*18*scale,scale);
       }
     }
+    if (mode === 'arm') word(ctx,atlas,'ARMED',(w-60*scale)/2,top+90*scale,scale);
   } else if (mode === 'flight') {
     word(ctx,atlas,'24.1V',12,8); word(ctx,atlas,'LQ 99',w-72,8);
     word(ctx,atlas,'02:46',12,h-26); word(ctx,atlas,'ACRO',w-60,h-26);
     if (karen) portrait(ctx,atlas,138,Math.floor((h-72)/2));
-    else { ctx.strokeStyle = '#ffffff'; ctx.strokeRect(176,Math.floor(h/2)-3,7,6); }
+    else if (!bandit) { ctx.strokeStyle = '#ffffff'; ctx.strokeRect(176,Math.floor(h/2)-3,7,6); }
   } else {
     const scale = karen ? 1 : 2;
     const centre = Math.floor(h/2);
@@ -83,12 +90,13 @@ function render() {
   canvas.setAttribute('aria-label', `${selected.name} ${mode === 'boot' ? bootNames[bootChoice.value]+' boot screen' : mode} preview`);
 }
 function previewMode(next) {
+  clearTimeout(armPreviewTimer);
   mode = next;
   byId('display').dataset.mode = mode;
   byId('specimen').setAttribute('aria-pressed',mode === 'specimen');
   byId('flight').setAttribute('aria-pressed',mode === 'flight');
-  byId('boot').setAttribute('aria-pressed',mode === 'boot');
-  byId('monitor-caption').textContent = captions[mode];
+  byId('boot').setAttribute('aria-pressed',mode === 'boot' || mode === 'arm');
+  byId('monitor-caption').textContent = mode === 'arm' ? 'Successful arm · Form SQ/01 · 1 second' : captions[mode];
   render();
 }
 function loadStyle(style) {
@@ -109,7 +117,9 @@ function loadStyle(style) {
 }
 async function select(style) {
   if (busy) return;
+  const bandit = style.id === 'caa-bandit';
   const ticket = ++revision, boot = bootChoice.value;
+  if (mode === 'arm' || (bandit && mode === 'boot')) previewMode('flight');
   selected = style; activeFont = null;
   canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
   list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === style.id));
@@ -121,20 +131,31 @@ async function select(style) {
   byId('selected-kind').textContent = style.kind.toUpperCase() + ' / ANALOGUE';
   byId('description').textContent = style.description;
   byId('trigger-link').hidden = style.id !== 'angry-karen';
-  const extra = byId('style-extra');
-  extra.hidden = !['full-send','angry-karen'].includes(style.id);
-  extra.href = style.id === 'angry-karen' ? 'downloads/SQ-Angry-Karen-Pack.zip' : 'downloads/SQ-Full-Send-Analogue-Pack-v1.zip';
-  extra.textContent = style.id === 'angry-karen' ? 'Digital + analogue pack ↓' : 'Full Send pack ↓';
+  byId('bandit-setup').hidden = !bandit;
+  bootChoice.closest('label').hidden = bandit;
+  const bootButton = byId('boot');
+  bootButton.textContent = bandit ? 'Simulate arm' : 'Boot screen';
+  bootButton.disabled = bandit;
+  const packs = {
+    'caa-bandit':['SQ-CAA-Bandit-Pack-v0.0.1.zip','CAA Bandit pack ↓'],
+    'angry-karen':['SQ-Angry-Karen-Pack.zip','Digital + analogue pack ↓'],
+    'full-send':['SQ-Full-Send-Analogue-Pack-v1.zip','Full Send pack ↓']
+  };
+  const extra = byId('style-extra'), pack = packs[style.id];
+  extra.hidden = !pack;
+  if (pack) { extra.href = 'downloads/'+pack[0]; extra.textContent = pack[1]; }
   upload.disabled = true; progress.hidden = true; progress.value = 0; save.removeAttribute('href');
   if (downloadUrl) { URL.revokeObjectURL(downloadUrl); downloadUrl = null; }
   status.textContent = 'Loading font…';
   try {
-    const bytes = await withBoot(await loadStyle(style), boot);
+    const original = await loadStyle(style);
+    const bytes = bandit ? original : await withBoot(original, boot);
     if (ticket !== revision) return;
     activeFont = {bytes, atlas:makeAtlas(bytes)};
     downloadUrl = URL.createObjectURL(new Blob([writeMcm(bytes)],{type:'application/octet-stream'}));
     save.href = downloadUrl;
-    save.download = `SQ-${style.id}${boot === 'sq' ? '' : '-karen-boot'}.mcm`;
+    save.download = bandit ? 'SQ-CAA-Bandit.mcm' : `SQ-${style.id}${boot === 'sq' ? '' : '-karen-boot'}.mcm`;
+    bootButton.disabled = false;
     upload.disabled = !available;
     status.textContent = available ? 'Choose your FC’s USB port when prompted.' : 'For USB upload, open this page in desktop Chrome or Edge. You can download the font here.';
     render();
@@ -156,6 +177,7 @@ function addChoice(style) {
     const atlas = makeAtlas(bytes);
     const ctx = specimen.getContext('2d'); ctx.imageSmoothingEnabled = false;
     if (style.id === 'angry-karen') { portrait(ctx,atlas,0,0,.5); word(ctx,atlas,'95%',54,9); }
+    else if (style.id === 'caa-bandit') word(ctx,atlas,'SQ/01',0,0,2);
     else word(ctx,atlas,'AB09',0,0,2);
   }).catch(() => { /* The main panel reports a failed load and supports retry. */ });
 }
@@ -187,7 +209,11 @@ upload.onclick = async () => {
 };
 byId('specimen').onclick = () => previewMode('specimen');
 byId('flight').onclick = () => previewMode('flight');
-byId('boot').onclick = () => previewMode('boot');
+byId('boot').onclick = () => {
+  if (selected.id !== 'caa-bandit') { previewMode('boot'); return; }
+  previewMode('arm');
+  armPreviewTimer = setTimeout(() => previewMode('flight'), 1000);
+};
 bootChoice.onchange = () => { select(selected); previewMode('boot'); };
 byId('retry-font').onclick = () => select(selected);
 
@@ -236,7 +262,7 @@ new ResizeObserver(render).observe(byId('display'));
 byId('font-count').textContent = `${catalogue.length} SQ originals`;
 catalogue.forEach(addChoice);
 select(catalogue.find(style => '#'+style.id === location.hash) || catalogue[0]);
-if (initial.get('view') === 'boot') previewMode('boot');
+if (initial.get('view') === 'boot' && selected.id !== 'caa-bandit') previewMode('boot');
 byId('retry-catalogue').onclick = populateRetro;
 populateRetro();
 for (const link of document.querySelectorAll('a[href="#install-system"],a[href="#centre-portrait"]')) {

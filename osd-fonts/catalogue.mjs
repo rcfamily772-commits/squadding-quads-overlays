@@ -1,11 +1,11 @@
-// All styles share the SQ telemetry symbols. Only the 36 ASCII capitals and digits
-// are redrawn for the two grid faces. Lower-case addresses contain flight icons.
+// Built-in faces share the SQ telemetry symbols. Lower-case addresses contain flight icons.
 const base = 'downloads/SQ-Full-Send-Analogue-v1.mcm';
 const baseHash = '91944e95adeda55771c75e84e92ae34db46d84c4ff82affe70195fa1ef65f84f';
 export const catalogue = [
   {id:'full-send', name:'Full Send', kind:'Freestyle', sample:'FULL SEND', description:'Forward-leaning letters and outlined numerals from the original SQ flight font.', file:base, hash:baseHash},
   {id:'pit-board', name:'Pit Board', kind:'Race', sample:'PIT BOARD', description:'Broad, square strokes give lap times and flight numbers the look of a pit board.', file:base, hash:baseHash},
   {id:'dot-matrix', name:'Dot Matrix', kind:'Retro', sample:'DOT MATRIX', description:'An open dot grid gives the capitals and digits the texture of an old timing display.', file:base, hash:baseHash},
+  {id:'caa-bandit', name:'CAA Bandit', kind:'Civil service', sample:'FORM 01', description:'A monochrome flight form with fixed-width lettering. On each successful arm, the helpline caller appears on Form SQ/01 for one second.', file:'downloads/SQ-CAA-Bandit.mcm', hash:'4346092d08a574a47c5b4d3313cf6d3fd9cc5609d5b21e86fa1dbbdff25ce039'},
   {id:'angry-karen', name:'Angry Karen', kind:'Comedy', sample:'ANGRY KAREN', description:'Full Send lettering with the centred grey Karen portrait. Add the 95% trigger to call her up in flight.', file:'downloads/SQ-Angry-Karen.mcm', hash:'922741f38b03b0862c070194ac6b3a14bf7074e18270470cdba5c62cc594b9bb'},
 ];
 
@@ -35,7 +35,7 @@ export function writeMcm(bytes) {
 }
 export function buildFont(id, original) {
   const bytes = original.slice();
-  if (id === 'full-send' || id === 'angry-karen') return bytes;
+  if (id === 'full-send' || id === 'angry-karen' || id === 'caa-bandit') return bytes;
   if (id !== 'pit-board' && id !== 'dot-matrix') throw Error('Unknown font style.');
   for (const [character, bitmap] of Object.entries(rows)) {
     const ink = new Uint8Array(12 * 18);

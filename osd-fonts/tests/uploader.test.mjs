@@ -15,7 +15,7 @@ for (const style of catalogue) {
 }
 const stock = sets.get('full-send');
 test('each edition round-trips and the two text faces preserve all other symbol slots', () => {
-  assert.equal(new Set([...sets.values()].map(data => createHash('sha256').update(data).digest('hex'))).size,4);
+  assert.equal(new Set([...sets.values()].map(data => createHash('sha256').update(data).digest('hex'))).size,catalogue.length);
   for (const [id,data] of sets) {
     assert.deepEqual(readMcm(writeMcm(data)),data);
     if (id !== 'pit-board' && id !== 'dot-matrix') continue;
