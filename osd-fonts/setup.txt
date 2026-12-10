@@ -1,8 +1,10 @@
-SQUADDING QUADS • ANGRY KAREN
+SQUADDING QUADS • ANGRY KAREN • CENTRED GREY EDITION
 Live setup and USB row writer
 https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/#setup
 
-The artwork uses 7 columns and 4 rows (84 × 72 analogue pixels). The base font is SQ Full Send. Its flight glyphs remain available. The Karen edition also includes Karen alongside the SQ logo at boot. The throttle effect requires the following setup in addition to the font.
+Already have the throttle effect working? Install the new font, then click Centre portrait in step 3. Your throttle mix and stored portrait rows can be reused.
+
+Karen is greyscale on digital. On analogue, a black-and-white dot pattern gives the impression of grey. The artwork uses 7 columns and 4 rows (84 × 72 analogue pixels). The base font is SQ Full Send. Its flight glyphs remain available. The Karen edition also includes Karen alongside the SQ logo at boot. The throttle effect requires the following setup in addition to the font.
 
 1. Install the variant for your display
 Analogue: Betaflight > OSD > Font Manager > Load Font File > Upload Font. Use the .mcm. HDZero: copy the resource folder to the goggles SD root, merging with existing folders. Included are HD and FHD Betaflight BMPs. Walksnail Avatar: merge the userfont folder at SD root, then Display > Font Update > Custom Font. Back up your existing font_update.ini first, or merge its entries to keep your other packs. DJI FPV Goggles V1/V2 with WTFOS msp-osd 0.12+: copy both font_btfl PNGs to SD root. Back up same-named files before replacing them. Digital requires working Betaflight MSP DisplayPort. Stock DJI Goggles 3/O4 has no published install route for these files. In analogue receive mode, Goggles 3/VISOR shows the analogue FC's embedded picture. A VISOR digital font package is unverified.
@@ -10,8 +12,13 @@ Analogue: Betaflight > OSD > Font Manager > Load Font File > Upload Font. Use th
 2. Load the four portrait rows once
 Use Betaflight with four positionable Custom Message elements and OSD profiles (MSP API 1.47+ and the feature present). Take the props off, put the quad on the bench and close Configurator. Use desktop Chrome or Edge on the setup page above. Select Write four portrait rows, then select the FC's USB port. This replaces Custom Messages 1–4 and saves the FC configuration. If already in use, keep your original four messages with the tool that set them. Stock MSP does not return their previous text. The page can clear them later. After saving, power-cycle.
 
-3. Lay out the portrait
-In Betaflight OSD, keep Profile 1 as your normal layout. Enable the same flight-critical elements in Profile 3, including warnings, battery and link quality. Enable Custom Messages 1, 2, 3 and 4 on Profile 3 only. Position them at the same column on four consecutive rows in that order. For example, use column 2 and rows 4–7 (zero-based), keeping seven columns free and checking both edges in the goggles. The Configurator may show placeholder text. The actual font appears on the video display. Save.
+3. Centre the portrait on Profile 3
+With the props off and Configurator closed, use Centre portrait on the setup page. The USB writer positions Custom Messages 1–4, enables them on Profile 3 only, checks the four positions, then saves. For an analogue FC set to AUTO, choose the actual PAL or NTSC camera format. In HD, power the goggles and video link first so the FC reports the correct canvas. Re-run this step if the canvas size changes.
+Manual setup in Betaflight OSD is also possible. Show the four messages on Profile 3 only and stack them in order. Use these zero-based positions:
+  PAL 30 x 16: column 11, rows 6–9.
+  NTSC 30 x 13: column 11, rows 4–7.
+  HD 53 x 20: column 23, rows 8–11.
+For a different canvas, start at floor((columns - 7) / 2), floor((rows - 4) / 2). Whole character cells can leave a half-cell offset. Configure your normal flight telemetry on both profiles and keep warning text outside the face. Save and check the goggles.
 
 4. Set the radio trigger
 On an EdgeTX radio such as the Jumper T22, create L01 with function a<x, the actual throttle output channel as V1, and +90 as V2. Use the inverted switch !L01 for the steady popup. With a linear output running from -100 to +100, this turns on at 95% and stays on through 100%. If your throttle is reversed, curved or limited, use the channel monitor and calibrate against the Receiver tab. This follows commanded throttle, not individual motor output.
