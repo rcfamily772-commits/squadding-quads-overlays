@@ -1,4 +1,6 @@
 import {catalogue, loadFont, writeMcm, glyphCount, recordSize} from './catalogue.mjs';
+import {getRetroStyles, getLetters, applyLetters, collections} from './retro.mjs';
+import {withBoot, bootNames} from './boot.mjs';
 import {openConnection} from './serial.mjs';
 import {uploadFont} from './upload.mjs';
 
@@ -7,7 +9,12 @@ const list = byId('font-list'), canvas = byId('monitor-canvas'), status = byId('
 const upload = byId('install-font'), save = byId('save-mcm'), progress = byId('progress');
 const available = window.isSecureContext && !!navigator.serial;
 let selected, activeFont, downloadUrl, mode = byId('display').dataset.mode, busy = false;
-const prepared = new Map();
+const originals = new Map();
+const search = byId('retro-search'), picker = byId('retro-font'), bootChoice = byId('boot-choice');
+let retroStyles = [], revision = 0, lastRetro;
+const captions = {flight:'SQ field footage · simulated telemetry', specimen:'12 × 18 px per glyph', boot:'Betaflight startup logo · 288 × 72 px'};
+const initial = new URLSearchParams(location.search);
+if (Object.hasOwn(bootNames, initial.get('boot'))) bootChoice.value = initial.get('boot');
 
 function makeAtlas(font) {
   const atlas = document.createElement('canvas');
@@ -47,8 +54,16 @@ function render() {
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
   const atlas = activeFont.atlas, karen = selected.id === 'angry-karen';
-  if (mode === 'flight') {
+  if (mode === 'flight' || mode === 'boot') {
     if (field.naturalWidth) ctx.drawImage(field, 116,0,286,132,0,0,w,h);
+  }
+  if (mode === 'boot') {
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 24; col++) {
+        glyph(ctx,atlas,160+row*24+col,36+col*12,Math.floor((h-72)/2)+row*18);
+      }
+    }
+  } else if (mode === 'flight') {
     word(ctx,atlas,'24.1V',12,8); word(ctx,atlas,'LQ 99',w-72,8);
     word(ctx,atlas,'02:46',12,h-26); word(ctx,atlas,'ACRO',w-60,h-26);
     if (karen) portrait(ctx,atlas,138,Math.floor((h-72)/2));
@@ -65,29 +80,43 @@ function render() {
       ctx.beginPath();ctx.moveTo(x+dx*7,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*7);ctx.stroke();
     }
   }
-  canvas.setAttribute('aria-label', `${selected.name} ${mode === 'flight' ? 'flight telemetry' : 'font specimen'} preview`);
+  canvas.setAttribute('aria-label', `${selected.name} ${mode === 'boot' ? bootNames[bootChoice.value]+' boot screen' : mode} preview`);
 }
 function previewMode(next) {
   mode = next;
   byId('display').dataset.mode = mode;
   byId('specimen').setAttribute('aria-pressed',mode === 'specimen');
   byId('flight').setAttribute('aria-pressed',mode === 'flight');
-  byId('monitor-caption').textContent = mode === 'flight' ? 'SQ field footage · simulated telemetry' : '12 × 18 px per glyph';
+  byId('boot').setAttribute('aria-pressed',mode === 'boot');
+  byId('monitor-caption').textContent = captions[mode];
   render();
 }
 function loadStyle(style) {
-  if (!prepared.has(style.id)) {
-    const result = loadFont(style).then(bytes => ({bytes, atlas:makeAtlas(bytes)}));
-    prepared.set(style.id,result);
-    result.catch(() => prepared.delete(style.id));
+  if (style.collection) {
+    if (lastRetro?.id === style.id) return lastRetro.result;
+    const result = Promise.all([loadFont(catalogue[0]), getLetters(style)])
+      .then(([base, letters]) => applyLetters(base, style, letters));
+    lastRetro = {id:style.id, result};
+    result.catch(() => { if (lastRetro?.result === result) lastRetro = undefined; });
+    return result;
   }
-  return prepared.get(style.id);
+  if (!originals.has(style.id)) {
+    const result = loadFont(style);
+    originals.set(style.id,result);
+    result.catch(() => originals.delete(style.id));
+  }
+  return originals.get(style.id);
 }
 async function select(style) {
   if (busy) return;
+  const ticket = ++revision, boot = bootChoice.value;
   selected = style; activeFont = null;
   canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
   list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === style.id));
+  picker.value = style.collection ? style.id : '';
+  byId('retry-font').hidden = true;
+  byId('font-credit').hidden = !style.collection;
+  byId('source-page').href = 'https://rotordeck.com/osd-fonts/#' + style.id;
   byId('selected-name').textContent = style.name;
   byId('selected-kind').textContent = style.kind.toUpperCase() + ' / ANALOGUE';
   byId('description').textContent = style.description;
@@ -100,15 +129,20 @@ async function select(style) {
   if (downloadUrl) { URL.revokeObjectURL(downloadUrl); downloadUrl = null; }
   status.textContent = 'Loading font…';
   try {
-    const data = await loadStyle(style);
-    if (selected !== style) return;
-    activeFont = data;
-    downloadUrl = URL.createObjectURL(new Blob([writeMcm(data.bytes)],{type:'application/octet-stream'}));
-    save.href = downloadUrl; save.download = `SQ-${style.id}.mcm`;
+    const bytes = await withBoot(await loadStyle(style), boot);
+    if (ticket !== revision) return;
+    activeFont = {bytes, atlas:makeAtlas(bytes)};
+    downloadUrl = URL.createObjectURL(new Blob([writeMcm(bytes)],{type:'application/octet-stream'}));
+    save.href = downloadUrl;
+    save.download = `SQ-${style.id}${boot === 'sq' ? '' : '-karen-boot'}.mcm`;
     upload.disabled = !available;
     status.textContent = available ? 'Choose your FC’s USB port when prompted.' : 'For USB upload, open this page in desktop Chrome or Edge. You can download the font here.';
     render();
-  } catch (error) { if (selected === style) status.textContent = error.message + ' Select the font to retry.'; }
+  } catch (error) {
+    if (ticket !== revision) return;
+    status.textContent = style.sheet ? 'Could not load the verified archive lettering. Check your connection and retry.' : error.message;
+    byId('retry-font').hidden = false;
+  }
 }
 function addChoice(style) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'font-choice'; b.dataset.font = style.id;
@@ -118,7 +152,8 @@ function addChoice(style) {
   const kind = document.createElement('span'); kind.className = 'font-kind'; kind.textContent = style.kind;
   const mark = document.createElement('i'); mark.className = 'choice-mark'; mark.setAttribute('aria-hidden','true');
   b.append(specimen,title,kind,mark); list.append(b); b.onclick = () => select(style);
-  loadStyle(style).then(({atlas}) => {
+  loadStyle(style).then(bytes => {
+    const atlas = makeAtlas(bytes);
     const ctx = specimen.getContext('2d'); ctx.imageSmoothingEnabled = false;
     if (style.id === 'angry-karen') { portrait(ctx,atlas,0,0,.5); word(ctx,atlas,'95%',54,9); }
     else word(ctx,atlas,'AB09',0,0,2);
@@ -129,7 +164,7 @@ upload.onclick = async () => {
   if (!activeFont || busy || !available) return;
   if (document.querySelector('#write:disabled')) { status.textContent = 'Finish the Karen setup operation first.'; return; }
   busy = true; const font = activeFont;
-  const controls = [upload,...list.querySelectorAll('button'),...document.querySelectorAll('#write,#clear,#centre')];
+  const controls = [upload,search,picker,bootChoice,...list.querySelectorAll('button'),...document.querySelectorAll('#write,#clear,#centre')].filter(b => !b.disabled);
   controls.forEach(b => b.disabled = true);
   status.textContent = 'Select your flight controller…'; progress.hidden = true; progress.value = 0;
   let connection;
@@ -152,10 +187,58 @@ upload.onclick = async () => {
 };
 byId('specimen').onclick = () => previewMode('specimen');
 byId('flight').onclick = () => previewMode('flight');
+byId('boot').onclick = () => previewMode('boot');
+bootChoice.onchange = () => { select(selected); previewMode('boot'); };
+byId('retry-font').onclick = () => select(selected);
+
+function filterRetro() {
+  const query = search.value.trim().toLocaleLowerCase().replaceAll('×','x');
+  const matches = retroStyles.filter(style => (style.name+' '+style.id+' '+style.kind+' '+(style.author || '')).toLocaleLowerCase().includes(query));
+  picker.replaceChildren(new Option(matches.length ? 'Choose a retro font…' : 'No matching fonts', ''));
+  for (const [collection, label] of Object.entries(collections)) {
+    const styles = matches.filter(style => style.collection === collection);
+    if (!styles.length) continue;
+    const group = document.createElement('optgroup'); group.label = label;
+    for (const style of styles) group.append(new Option(style.name, style.id));
+    picker.append(group);
+  }
+  picker.value = matches.some(style => style === selected) ? selected.id : '';
+  picker.disabled = busy || !matches.length;
+  byId('retro-count').textContent = `(${matches.length})`;
+  return matches;
+}
+picker.onchange = () => {
+  const style = retroStyles.find(font => font.id === picker.value);
+  if (style) select(style);
+};
+search.oninput = filterRetro;
+search.onkeydown = event => {
+  if (event.key === 'Enter') {
+    const [first] = filterRetro();
+    if (first) select(first);
+  }
+};
+async function populateRetro() {
+  const before = revision;
+  byId('catalogue-error').hidden = true;
+  try {
+    retroStyles = await getRetroStyles();
+    byId('font-count').textContent = `${catalogue.length+retroStyles.length} styles`;
+    filterRetro();
+    const linked = retroStyles.find(style => '#'+style.id === location.hash);
+    if (linked && before === revision) select(linked);
+  } catch {
+    byId('catalogue-error').hidden = false;
+    picker.replaceChildren(new Option('Catalogue unavailable', ''));
+  }
+}
 new ResizeObserver(render).observe(byId('display'));
-byId('font-count').textContent = `${catalogue.length} styles`;
+byId('font-count').textContent = `${catalogue.length} SQ originals`;
 catalogue.forEach(addChoice);
 select(catalogue.find(style => '#'+style.id === location.hash) || catalogue[0]);
+if (initial.get('view') === 'boot') previewMode('boot');
+byId('retry-catalogue').onclick = populateRetro;
+populateRetro();
 for (const link of document.querySelectorAll('a[href="#install-system"],a[href="#centre-portrait"]')) {
   link.addEventListener('click', () => { document.querySelector(link.hash).open = true; });
 }
