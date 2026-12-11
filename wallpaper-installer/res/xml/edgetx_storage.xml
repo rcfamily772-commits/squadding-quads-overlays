@@ -1,0 +1,4 @@
+<resources>
+  <!-- EdgeTX's STM mass-storage mode, 0483:5720. No USB interface is claimed. -->
+  <usb-device vendor-id="1155" product-id="22304"/>
+</resources>
