@@ -47,7 +47,7 @@ local function replay(w,h)
   LCD_W,LCD_H=w,h
   boot({TRSS=-94,TQly=95,["1RSS"]=-25,TPWR=25,GPS={lat=51.5,lon=-1.25},Sats=12})
   frame() expect("SAMPLING","TRSS")
-  repeatFrames(21) expect("WEAK","-94 dBm","0 dB")
+  repeatFrames(21) expect("WEAK","-94 dBm",w>=700 and "3s trend  0 dB" or "0 dB")
   frame(3) expect("Mark -94  /  0 dB")
   sensors.TRSS=-5
   frame() expect("-94 dBm","Best -94 dBm")

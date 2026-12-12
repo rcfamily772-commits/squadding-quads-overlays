@@ -1,5 +1,5 @@
 local toolName = "TNS|SQ Quad Finder|TNE"
--- Squadding Quads / Quad Finder 0.1.0 beta. Colour EdgeTX Tools script.
+-- Squadding Quads / Quad Finder 0.2.0 beta. Colour EdgeTX Tools script.
 -- Disarm before starting. A signal comparison, never a bearing or a distance.
 -- Independent implementation. Concept credit: Kraken Finder by KrakenFPVRC.
 -- No writes, MSP commands, extra files or background scripts.
@@ -7,12 +7,20 @@ local toolName = "TNS|SQ Quad Finder|TNE"
 
 local W, H = LCD_W, LCD_H
 local floor, min, max, abs = math.floor, math.min, math.max, math.abs
-local compact, tall = W < 400, H > W
+if H <= 64 or not lcd.RGB or not lcd.sizeText then
+  return {run=function(e)
+    lcd.clear()
+    lcd.drawText(1,2,"SQ QUAD FINDER")
+    lcd.drawText(1,18,"Use SQMono.lua")
+    return e==EVT_VIRTUAL_EXIT and 1 or 0
+  end}
+end
+local compact, tall, large = W < 400, H > W, W >= 700
 local bg, panel, line = lcd.RGB(10,17,19), lcd.RGB(25,37,39), lcd.RGB(47,64,65)
 local ink, grey, amber = lcd.RGB(246,247,236), lcd.RGB(175,196,194), lcd.RGB(255,193,76)
 local mint, ice, red = lcd.RGB(104,235,172), lcd.RGB(103,198,255), lcd.RGB(255,125,103)
-local small = compact and SMLSIZE or 0
-local middle = compact and 0 or MIDSIZE
+local small = large and MIDSIZE or (compact and SMLSIZE or 0)
+local middle = large and DBLSIZE or (compact and 0 or MIDSIZE)
 local big = (W >= 480 or tall) and XXLSIZE or DBLSIZE
 local sizes = {SMLSIZE, 0, MIDSIZE, DBLSIZE, XXLSIZE}
 local STEP, N = 20, 36  -- 5 Hz, up to 7.2 seconds drawn, in 10 ms ticks
@@ -91,7 +99,7 @@ local function gps(now)
   local a,b = p.lat,p.lon
   if type(a)=="number" and type(b)=="number" and abs(a)<=90 and abs(b)<=180
     and (a~=0 or b~=0) then
-    s.position = string.format("%.5f, %.5f",a,b)
+    s.lat,s.lon = string.format("%.5f",a),string.format("%.5f",b)
     s.when = now
   end
 end
@@ -148,22 +156,35 @@ local function sample(now)
   end
 end
 
+local function status(now)
+  if not s.level then return s.reason end
+  if s.resetUntil and now<s.resetUntil then return "NEW BASE" end
+  if s.trend<0 then return "COLDER" end
+  if s.level>=-55 then return "STRONG" end
+  if s.trend>0 then return "WARMER" end
+  if not s.delta then return "SAMPLING" end
+  if s.level<=-92 then return "WEAK" end
+  return "STEADY"
+end
+-- End of shared telemetry
+local cues={
+  ["NO SENSOR"]={"Discover sensors in Telemetry",amber},
+  ["UPDATE EDGETX"]={"Needs getSourceValue",amber},
+  ["LINK LOST"]={"Back to the last good spot",red},
+  ["NO DATA"]={"Waiting for fresh signal",ice},
+  ["NO LINK"]={"Check receiver and telemetry",ice},
+  ["NEW BASE"]={"Source or power changed",amber},
+  COLDER={"Retrace your last few steps",ice},
+  STRONG={"Slow down. Check the grass",amber},
+  WARMER={"Keep walking this line",mint},
+  WEAK={"Try a different line",ice},
+  SAMPLING={"Walk a few steady paces",amber},
+  STEADY={"Mark here. Try another line",ink}
+}
 local function cue(now)
-  if not s.level then
-    if s.reason=="SAMPLING" then return "SAMPLING","Hold the radio steady",amber end
-    if s.reason=="NO SENSOR" then return s.reason,"Discover sensors in Telemetry",amber end
-    if s.reason=="UPDATE EDGETX" then return s.reason,"Needs getSourceValue",amber end
-    if s.reason=="LINK LOST" then return s.reason,"Back to the last good spot",red end
-    if s.reason=="NO DATA" then return s.reason,"Waiting for fresh signal",ice end
-    return s.reason,"Check receiver and telemetry",ice
-  end
-  if s.resetUntil and now<s.resetUntil then return "NEW BASE","Source or power changed",amber end
-  if s.trend<0 then return "COLDER","Retrace your last few steps",ice end
-  if s.level>=-55 then return "STRONG","Slow down. Check the grass",amber end
-  if s.trend>0 then return "WARMER","Keep walking this line",mint end
-  if not s.delta then return "SAMPLING","Walk a few steady paces",amber end
-  if s.level<=-92 then return "WEAK","Try a different line",ice end
-  return "STEADY","Mark here. Try another line",ink
+  local key=status(now)
+  if key=="SAMPLING" and not s.level then return key,"Hold the radio steady",amber end
+  return key,cues[key][1],cues[key][2]
 end
 
 -- Fit text to each radio's actual font metrics, including portrait screens.
@@ -190,7 +211,7 @@ local function header(now)
   lcd.clear(bg)
   rect(0,0,W,top,panel)
   rect(0,0,top+6,top,amber)
-  label(0,0,top+6,top,"SQ",MIDSIZE,bg,1)
+  label(0,0,top+6,top,"SQ",large and DBLSIZE or MIDSIZE,bg,1)
   label(top+pad+6,0,W*.54-top-pad,top,"QUAD FINDER",middle,ink)
   label(W*.55,0,W*.21,top,s.source or "----",small,not s.level and grey or (s.source=="TRSS" and mint or amber),1)
   label(W*.76,0,W*.24-pad,top,clock((s.finish or now)-s.start),small,ink,2)
@@ -205,11 +226,11 @@ local function scan(now)
     label(pad,top+area*.2,width,area*.13,numbers,DBLSIZE,ink,1)
   else
     label(pad,top,width*.60,area*.33,status,big,col)
-    label(pad+width*.60,top,width*.40,area*.33,numbers,DBLSIZE,ink,2)
+    label(pad+width*.60,top,width*.40,area*.33,numbers,large and XXLSIZE or DBLSIZE,ink,2)
   end
   label(pad,center,width*.77,area*.17,hint,middle,ink)
   local delta=s.delta and (signed(s.delta).." dB") or ""
-  label(pad+width*.77,center,width*.23,area*.17,delta,small,col,2)
+  label(pad+width*.77,center,width*.23,area*.17,large and (s.muted and "MUTED" or "SOUND ON") or delta,small,col,2)
   local base = floor(top+area*.79)
   local slot = width/N
   for i=1,N do
@@ -221,6 +242,12 @@ local function scan(now)
   local left = s.peak and ("Best "..s.peak.." dBm") or "Best --"
   local right = s.mark and ("Mark "..s.mark.."  /  "..(s.level and signed(s.level-s.mark).." dB" or "--")) or "No mark"
   if not s.level and s.last and s.reason~="SAMPLING" then right="Last "..clock(now-s.last).." ago" end
+  if large then
+    label(pad+width*.34,base,width*.32,feet-base,"3s trend  "..(delta~="" and delta or "--"),small,ink,1)
+    label(pad,base,width*.34,feet-base,left,small,grey)
+    label(pad+width*.66,base,width*.34,feet-base,right,small,s.mark and amber or grey,2)
+    return
+  end
   label(pad,base,width*.45,feet-base,left,small,grey)
   label(pad+width*.45,base,width*.55,feet-base,right,small,s.mark and amber or grey,2)
 end
@@ -233,9 +260,9 @@ local function detail(now)
     if s.source=="TRSS" then src="TRSS / Downlink"
     elseif s.source then src=s.source.." / Uplink: power varies" end
     row(1,src,amber)
-    row(2,s.position and ("Last GPS / "..clock(now-s.when).." ago") or "No GPS this session",grey,small)
-    row(3,s.position or "GPS optional / 6+ sats",ink,middle)
-    row(4,"Right value: change over 3s",grey,small)
+    row(2,s.lat and ("Last GPS / "..clock(now-s.when).." ago") or "No GPS this session",grey,small)
+    row(3,s.lat and (s.lat..", "..s.lon) or "GPS optional / 6+ sats",ink,middle)
+    row(4,large and "Middle value: change over 3s" or "Right value: change over 3s",grey,small)
     row(5,"Signal only. Keep disarmed.",ink,small)
   elseif s.mode=="ask" then
     row(2,"Quad in sight?",amber,DBLSIZE)
@@ -276,8 +303,8 @@ local function run(event,touch)
   if s.mode~="done" then sample(now) end
   local n=#options[s.mode]
   local pick
-  if event==EVT_VIRTUAL_NEXT or event==EVT_VIRTUAL_INC then s.selected=s.selected%n+1
-  elseif event==EVT_VIRTUAL_PREV or event==EVT_VIRTUAL_DEC then s.selected=(s.selected-2)%n+1
+  if event and (event==EVT_VIRTUAL_NEXT or event==EVT_VIRTUAL_INC) then s.selected=s.selected%n+1
+  elseif event and (event==EVT_VIRTUAL_PREV or event==EVT_VIRTUAL_DEC) then s.selected=(s.selected-2)%n+1
   elseif event==EVT_VIRTUAL_ENTER then pick=s.selected
   elseif EVT_TOUCH_TAP and event==EVT_TOUCH_TAP and touch and touch.x and touch.y
     and touch.y>=feet and touch.y<H and touch.x>=0 and touch.x<W then

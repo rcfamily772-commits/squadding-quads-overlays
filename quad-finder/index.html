@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1415">
   <title>SQ Quad Finder · Lost drone finder for EdgeTX &amp; ELRS | Squadding Quads</title>
-  <meta name="description" content="Lost your FPV drone in the long grass? Try the interactive Squadding Quads signal finder, then download the free Lua tool for colour EdgeTX radios with ExpressLRS telemetry.">
+  <meta name="description" content="Lost your FPV drone in the long grass? Try the interactive Squadding Quads signal finder, then download the free Lua tool for colour and monochrome EdgeTX radios with ExpressLRS telemetry.">
   <link rel="canonical" href="https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/">
   <link rel="icon" href="quad.svg">
   <link rel="preload" href="barlow.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=020">
   <script defer src="../pack-lottery/test-bench/vendor/fengari.js"></script>
-  <script defer src="demo.js"></script>
+  <script defer src="demo.js?v=020"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -33,11 +33,91 @@
         <p class="eyebrow"><svg><use href="#bars"/></svg> EdgeTX <i>/</i> ExpressLRS</p>
         <h1>Quad <span>Finder</span></h1>
         <p class="lead">Lost your quad in the long grass? Walk a few paces and let your radio tell you whether the signal’s getting stronger.</p>
+        <div class="picker">
+          <label for="size">Choose your radio</label>
+          <select id="size">
+            <optgroup label="Common radios">
+            <option value="v12max" data-screen="320x240">HelloRadio V12 Max</option>
+            <option value="v15ultra" data-screen="480x272">HelloRadio V15 Ultra</option>
+            <option value="t15" data-screen="480x320">Jumper T15</option>
+            <option value="t15pro" data-screen="480x320">Jumper T15 Pro</option>
+            <option value="t22duo" data-screen="480x320">Jumper T22 DUO</option>
+            <option value="tx16s" data-screen="480x272" selected>RadioMaster TX16S / MKII</option>
+            <option value="tx16smk3" data-screen="800x480">RadioMaster TX16S MK3</option>
+            <option value="boxer" data-screen="128x64">RadioMaster Boxer</option>
+            <option value="pocket" data-screen="128x64">RadioMaster Pocket</option>
+            </optgroup>
+            <optgroup label="Choose by screen size">
+            <option value="320x240" data-screen="320x240">Colour · 320 × 240</option>
+            <option value="480x272" data-screen="480x272">Colour · 480 × 272</option>
+            <option value="480x320" data-screen="480x320">Colour · 480 × 320</option>
+            <option value="320x480" data-screen="320x480">Colour · 320 × 480</option>
+            <option value="800x480" data-screen="800x480">Colour · 800 × 480</option>
+            <option value="128x64" data-screen="128x64">Mono · 128 × 64</option>
+            <option value="212x64" data-screen="212x64">Mono · 212 × 64</option>
+            </optgroup>
+            <optgroup label="HelloRadioSky">
+            <option value="v12" data-screen="320x240">HelloRadioSky V12</option>
+            <option value="v14" data-screen="128x64">HelloRadioSky V14</option>
+            <option value="v14lcd" data-screen="128x64">HelloRadioSky V14LCD</option>
+            <option value="v15" data-screen="480x272">HelloRadioSky V15</option>
+            <option value="v16" data-screen="480x272">HelloRadioSky V16</option>
+            </optgroup>
+            <optgroup label="Jumper">
+            <option value="bumblebee" data-screen="128x64">Jumper Bumblebee</option>
+            <option value="t12max" data-screen="128x64">Jumper T12 MAX</option>
+            <option value="t14" data-screen="128x64">Jumper T14</option>
+            <option value="t15h7" data-screen="480x320">Jumper T15 H7</option>
+            <option value="t16" data-screen="480x272">Jumper T16</option>
+            <option value="t18" data-screen="480x272">Jumper T18</option>
+            <option value="t18h7" data-screen="480x272">Jumper T18 H7</option>
+            <option value="t20" data-screen="128x64">Jumper T20</option>
+            <option value="t20v2" data-screen="128x64">Jumper T20 V2</option>
+            <option value="t22" data-screen="480x320">Jumper T22</option>
+            <option value="tpros" data-screen="128x64">Jumper T-Pro S</option>
+            <option value="tprov2" data-screen="128x64">Jumper T-Pro V2</option>
+            </optgroup>
+            <optgroup label="RadioMaster">
+            <option value="gx10" data-screen="320x240">RadioMaster GX10</option>
+            <option value="gx12" data-screen="128x64">RadioMaster GX12</option>
+            <option value="gx15" data-screen="480x320">RadioMaster GX15</option>
+            <option value="mt12" data-screen="128x64">RadioMaster MT12</option>
+            <option value="tx12mk2" data-screen="128x64">RadioMaster TX12MK2</option>
+            <option value="tx15" data-screen="480x320">RadioMaster TX15</option>
+            <option value="zorro" data-screen="128x64">RadioMaster Zorro</option>
+            </optgroup>
+            <optgroup label="Flysky">
+            <option value="el18" data-screen="320x480">Flysky EL18</option>
+            <option value="nb4p" data-screen="320x480">Flysky NB4+</option>
+            <option value="nv14" data-screen="320x480">Flysky NV14</option>
+            <option value="pa01" data-screen="320x240">Flysky PA01</option>
+            <option value="pl18" data-screen="480x320">Flysky PL18</option>
+            <option value="pl18ev" data-screen="480x320">Flysky PL18EV</option>
+            <option value="pl18u" data-screen="480x320">Flysky PL18U</option>
+            <option value="st16" data-screen="480x320">Flysky ST16</option>
+            </optgroup>
+            <optgroup label="FrSky">
+            <option value="x10" data-screen="480x272">FrSky Horus X10</option>
+            <option value="x10express" data-screen="480x272">FrSky Horus X10 Express</option>
+            <option value="x12s" data-screen="480x272">FrSky Horus X12s</option>
+            <option value="x7access" data-screen="128x64">FrSky QX7 Access</option>
+            <option value="x9dp2019" data-screen="212x64">FrSky X9D Plus 2019</option>
+            <option value="x9e" data-screen="212x64">FrSky X9E</option>
+            </optgroup>
+            <optgroup label="Other">
+            <option value="n14" data-screen="128x64">BETAFPV NexRadio 14</option>
+            <option value="f16" data-screen="480x272">Fatfish F16</option>
+            <option value="commando8" data-screen="128x64">iFlight Commando 8</option>
+            <option value="c14" data-screen="480x272">iFlight Commando 14</option>
+            <option value="h17" data-screen="480x272">Senduwing H17</option>
+            </optgroup>
+          </select>
+        </div>
         <div class="actions">
-          <a class="download" href="SQ-Quad-Finder-v0.1.0.zip" download><svg><use href="#down"/></svg> Download for EdgeTX</a>
+          <a class="download" href="SQ-Quad-Finder-Colour-v0.2.0.zip" download><svg><use href="#down"/></svg> <span id="edition">Get colour ZIP</span></a>
           <a class="more" href="#install">Install guide <span>↓</span></a>
         </div>
-        <p class="meta"><strong>v0.1.0 beta</strong> &nbsp;·&nbsp; Free Lua tool &nbsp;·&nbsp; GPS optional</p>
+        <p class="meta"><strong>v0.2.0 beta</strong> &nbsp;·&nbsp; <span id="layout">480 × 272</span> &nbsp;·&nbsp; GPS optional</p>
         <div class="trail" aria-hidden="true">
           <svg viewBox="0 0 480 105">
             <g stroke="#576256" stroke-width="1"><path d="M0 72h42M21 51v42M357 52h116M415 0v105"/><circle cx="415" cy="52" r="47" stroke-dasharray="1 5"/></g>
@@ -51,11 +131,7 @@
       <div id="demo" aria-label="Interactive radio demonstration">
         <div class="flex demo-top">
           <div class="eyebrow"><b class="led"></b> Radio simulator</div>
-          <label><span class="sr">Display size</span><select id="size" disabled>
-            <option value="480x272">480 × 272</option><option value="320x240">320 × 240</option>
-            <option value="480x320">480 × 320</option><option value="320x480">320 × 480</option>
-            <option value="800x480">800 × 480</option>
-          </select></label>
+          <span id="format">Colour · 480 × 272</span>
         </div>
         <div class="unit" id="unit">
           <i></i><i></i><i></i><i></i>
@@ -64,6 +140,12 @@
             <div id="buttons"></div>
             <div id="loading">Loading the radio script…</div>
           </div>
+        </div>
+        <div id="keys" hidden role="group" aria-label="Simulated wheel and buttons">
+          <button data-key="2" aria-label="Previous control">◀</button>
+          <button data-key="1" aria-label="Next control">▶</button>
+          <button data-key="3">Enter</button>
+          <button data-key="5">Exit</button>
         </div>
         <div class="flex demo-bar"><span>Simulated signal</span>
           <button disabled id="play" aria-pressed="false"><i></i><span id="playText">Play walk</span></button>
@@ -89,31 +171,56 @@
       <article><div class="step-number">03 <svg viewBox="0 0 120 48"><path d="M2 40h28a15 15 0 0 0 0-30H12m9 10-10-10 10-8M70 42l-6-17m16 17-3-28m13 28 8-33m2 33 13-15"/></svg></div>
         <h3>Double back if it falls</h3><p>If it stays <b>Colder</b>, return to the better spot and try another line. At <b>Strong</b>, check the grass and branches. Tap <b>Found</b> only when you see it.</p></article>
     </div>
-    <aside><strong>What the numbers mean</strong><p>The number beside the walking cue shows the change over three seconds. The lower number compares your reading with your mark. Trees, reflections, antenna angles and power changes can fool both. Signal strength can’t tell you a distance or compass bearing.</p></aside>
+    <aside><strong>What the numbers mean</strong><p>The trend shows the change over three seconds. Mark shows the change since the spot you saved. Trees, reflections, antenna angles and power changes can fool both. Signal strength can’t tell you a distance or compass bearing.</p></aside>
   </section>
   <div class="band"><section id="install" class="wrap block install">
     <div>
       <div class="eyebrow"><span class="rule"></span> Radio setup</div>
       <h2>Install <span>Quad Finder</span></h2>
-      <p>For colour EdgeTX radios with Lua and ExpressLRS telemetry. Designed for EdgeTX 2.11 and newer.</p>
-      <div class="actions">
-        <a class="download" href="SQ-Quad-Finder-v0.1.0.zip" download><svg><use href="#down"/></svg> Download ZIP</a>
-        <a class="more" href="SCRIPTS/TOOLS/SQFind.lua" download>Lua only <svg><use href="#down"/></svg></a>
+      <p>Choose the edition for your screen. Each ZIP contains one Lua file and a quick-start guide. Both need EdgeTX with Lua and ExpressLRS telemetry. Designed for EdgeTX 2.11 and newer.</p>
+      <div class="versions">
+        <div id="colour" class="chosen">
+          <b>Colour</b><small>V12 Max, T15, T22, TX16S and more</small>
+          <a class="zip" download href="SQ-Quad-Finder-Colour-v0.2.0.zip">Colour ZIP ↓</a>
+          <a class="single" download href="SCRIPTS/TOOLS/SQFind.lua">SQFind.lua</a>
+        </div>
+        <div id="mono">
+          <b>Monochrome</b><small>Boxer, Pocket, GX12, X9D+ 2019 and more</small>
+          <a class="zip" download href="SQ-Quad-Finder-Mono-v0.2.0.zip">Mono ZIP ↓</a>
+          <a class="single" download href="SCRIPTS/TOOLS/SQMono.lua">SQMono.lua</a>
+        </div>
       </div>
+      <a class="more" href="#size">Change radio ↑</a>
     </div>
     <ol>
-      <li><h3>Copy one file</h3>Unzip the download and copy <code>SQFind.lua</code> into <code>/SCRIPTS/TOOLS/</code> on your radio’s SD card. Leave other files in place.</li>
+      <li><h3>Copy one file</h3>Unzip your edition and copy its Lua file into <code>/SCRIPTS/TOOLS/</code> on your radio’s SD card. Leave other files in place.</li>
       <li><h3>Check your sensors</h3>With props removed and the receiver powered, open <b>Model → Telemetry → Discover new sensors</b>. Look for TRSS, 1RSS or 2RSS. Stop discovery once they appear.</li>
-      <li><h3>Open the tool</h3>After disarming, go to <b>SYS → Tools → SQ Quad Finder</b>. Try a short walk with the quad in sight. Keep an eye on VTX temperature. This tool leaves video power alone.</li>
+      <li><h3>Open the tool</h3>After disarming, open <b>SYS → Tools</b>. Choose <b>SQ Quad Finder</b> for colour or <b>SQ Finder Mono</b> for monochrome. Try a short walk with the quad in sight. Keep an eye on VTX temperature. This tool leaves video power alone.</li>
     </ol>
   </section></div>
   <section class="wrap block answers">
-    <div><div class="eyebrow"><span class="rule"></span> v0.1.0 beta</div><h2>Field <span>notes</span></h2>
-      <p>The browser demo runs the download with simulated telemetry and approximate radio fonts. Five screen layouts have passed software replay tests. Physical radio and outdoor testing are still pending.</p>
+    <div><div class="eyebrow"><span class="rule"></span> v0.2.0 beta</div><h2>Field <span>notes</span></h2>
+      <p>The browser demo runs the download with simulated telemetry and approximate radio fonts. Seven screen layouts have passed software replay tests. Physical radio and outdoor testing are still pending.</p>
       <a class="more" href="https://github.com/rcfamily772-commits/squadding-quads-overlays/tree/main/quad-finder">View source and tests <svg><use href="#external"/></svg></a>
     </div>
     <div class="faq">
-      <details open><summary>How do I use the controls?</summary><p>Tap the buttons on the radio or demo. On a radio with keys, use the wheel or +/− to select a button, Enter to confirm and Exit to go back or quit. Mark replaces your previous reference. Mute silences the finder. Info shows the signal source and any captured GPS position.</p><p>In the demo, select a status for a snapshot or press Play walk for a simulated search. Select Sound to hear the beeps. Each preset starts a fresh example with a mark already set.</p></details>
+      <details open><summary>Which screen does my radio use?</summary>
+        <p>The radio reads its own display size. The selector above changes the preview and download.</p>
+        <table>
+          <thead><tr><th>Screen</th><th>Examples</th></tr></thead>
+          <tbody>
+          <tr><td>320 × 240</td><td>HelloRadio V12 / V12 Max*, GX10, PA01</td></tr>
+          <tr><td>480 × 272</td><td>TX16S / MKII, V15 / V15 Ultra*, V16, T16</td></tr>
+          <tr><td>480 × 320</td><td>Jumper T15, T15 Pro, T22 / DUO*, RadioMaster TX15</td></tr>
+          <tr><td>320 × 480</td><td>Flysky NV14, EL18</td></tr>
+          <tr><td>800 × 480</td><td>RadioMaster TX16S MK3</td></tr>
+          <tr><td>128 × 64 mono</td><td>Boxer, Pocket, GX12, Zorro, TX12 MKII</td></tr>
+          <tr><td>212 × 64 mono</td><td>FrSky X9D Plus 2019, X9E</td></tr>
+          </tbody>
+        </table>
+        <p>Based on the <a href="https://github.com/EdgeTX/edgetx-sdcard/blob/master/sdcard.json">EdgeTX screen list</a>. Starred variants use the parent model’s layout as a preview. Check that your firmware supports Lua tools and the required sensors.</p>
+      </details>
+      <details><summary>How do I use the controls?</summary><p>On the Boxer and Pocket, turn the wheel to highlight a command and press it to confirm. Use RTN or Exit to go back. Try the arrows and Enter below the simulated monochrome display. On a colour radio you can also tap the controls if the screen supports touch. Mark replaces your previous reference. Mute silences the finder. Info shows the signal source and any captured GPS position. On the small mono screen it also shows the original marked reading.</p><p>In the demo, select a status for a snapshot or press Play walk for a simulated search. Select Sound to hear the beeps. Each preset starts a fresh example with a mark already set.</p></details>
       <details><summary>What if the battery came out?</summary><p>With no receiver power there’s no live signal to follow. Check your last DVR frame, flight logs or a separate lost-model buzzer. If the tool was already open, check Info for a previous GPS reading before closing it.</p></details>
       <details><summary>Can I use it without GPS?</summary><p>Yes. The search uses radio signal strength. If fresh GPS and Sats readings are available with at least six satellites, Info keeps the latest coordinates and their age for this search. They may differ from the crash site. Closing the script or starting another search clears them.</p></details>
       <details><summary>Why does the screen say No sensor or Link lost?</summary><p>No sensor means the script couldn’t find any of the three standard RSSI sensor names when it started. Discover them, check their names, then reopen the tool. Link lost means usable data stopped. Return to your last good spot. Beeps stop and the trend rebuilds when readings return.</p></details>

@@ -1,20 +1,41 @@
-# SQ Quad Finder · v0.1.0 beta
+# SQ Quad Finder · v0.2.0 beta
 
-**A free, read-only search tool for colour EdgeTX radios with ExpressLRS telemetry.** Disarm before opening it. Use it on foot to compare signal strength while searching for a downed model.
+**A free, read-only search tool for colour and monochrome EdgeTX radios with ExpressLRS telemetry.** Disarm before opening it. Use it on foot to compare signal strength while searching for a downed model.
 
-[Try the actual Lua script with simulated readings](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/) · [Download the radio ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-v0.1.0.zip) · [Single Lua file](SCRIPTS/TOOLS/SQFind.lua)
+[Select your radio and try the Lua tool](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/) · [Boxer demo](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/?radio=boxer) · [Pocket demo](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/?radio=pocket)
+
+## Choose an edition
+
+Both standalone scripts detect the screen dimensions. Install one file. No other scripts, images or sounds are required.
+
+| Edition | ZIP with guide | Lua only | Tool name |
+| --- | --- | --- | --- |
+| Colour | [Colour ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Colour-v0.2.0.zip) | [SQFind.lua](SCRIPTS/TOOLS/SQFind.lua) | SQ Quad Finder |
+| Monochrome | [Mono ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Mono-v0.2.0.zip) | [SQMono.lua](SCRIPTS/TOOLS/SQMono.lua) | SQ Finder Mono |
+
+| Screen | Radio examples |
+| --- | --- |
+| 320×240 | HelloRadio V12 / V12 Max*, RadioMaster GX10, Flysky PA01 |
+| 480×272 | TX16S / MKII, HelloRadio V15 / V15 Ultra*, V16, Jumper T16 |
+| 480×320 | Jumper T15 / Pro, T22 / DUO*, RadioMaster TX15 |
+| 320×480 portrait | Flysky NV14, EL18 |
+| 800×480 | RadioMaster TX16S MK3 |
+| 128×64 mono | RadioMaster Boxer, Pocket, GX12, TX12 MKII, Zorro |
+| 212×64 mono | FrSky X9D Plus 2019, X9E |
+
+The presets follow the [EdgeTX display target list](https://github.com/EdgeTX/edgetx-sdcard/blob/master/sdcard.json). Starred variants use the family layout for preview. The simulator approximates the fonts. The list describes screen layouts, with hardware testing still pending. Your radio needs a Lua-enabled build and working ExpressLRS telemetry.
 
 ## Quick start
 
-1. Unzip the download. Copy only `SCRIPTS/TOOLS/SQFind.lua` to the same path on the SD card. Leave your other files in place. No extra images or sounds are needed.
+1. Unzip the edition matching your radio. Copy the Lua file into `/SCRIPTS/TOOLS/` on the radio SD card. Leave other files in place.
 2. Remove the props for a bench test. Use the correct model, powered receiver and telemetry. Under **Model → Telemetry**, discover sensors and look for **TRSS**, **1RSS** or **2RSS**. Keep the standard names. Stop discovery before opening the tool.
-3. On a colour radio running EdgeTX with Lua (target 2.11+), choose **SYS → Tools → SQ Quad Finder**. The tool starts sampling immediately. Use touch or turn the wheel / use + and − to highlight a button, then press Enter. Exit goes back or closes the tool. One-time tools may suspend other Lua scripts.
+3. On EdgeTX with Lua (target 2.11+), open **SYS → Tools** and choose **SQ Quad Finder** for colour or **SQ Finder Mono** for monochrome. Sampling starts immediately. Turn the wheel or use + and − to highlight a command. Press Enter to select it. Touch works on compatible colour screens. Exit goes back or closes the tool. One-time tools may suspend other Lua scripts.
 4. Test beside a visible, stationary quad before relying on it outside. Confirm that the source and dBm change when you move. Keep the model disarmed and monitor the battery and VTX temperature. The tool sends no flight controller, VTX or transmitter power commands.
 5. With the props still removed, disconnect receiver power during the test. The finder should stop beeping and blank the current reading after the radio detects the loss. Confirm a new trend builds when power and telemetry return.
 
 ## Walking a search
 
-Choose a landmark and press **Mark**. Walk a few paces with your radio held consistently. Compare two short walks from that spot. A reading of −70 dBm is stronger than −90 dBm. The change by the cue covers about three seconds. The change next to Mark compares against the stored spot. Press Mark again to replace it. The graph shows the latest readings on the right. Faster, higher beeps indicate stronger readings. **Mute** only silences this tool.
+Choose a landmark and press **Mark**. Walk a few paces with your radio held consistently. Compare two short walks from that spot. A reading of −70 dBm is stronger than −90 dBm. The trend covers about three seconds. The change next to Mark compares against the stored spot. The small monochrome layout puts the original marked value under Info. Press Mark again to replace it. The graph shows the latest readings on the right. Faster, higher beeps indicate stronger readings. **Mute** only silences this tool.
 
 | Status | What to do |
 | --- | --- |
@@ -27,13 +48,20 @@ Choose a landmark and press **Mark**. Walk a few paces with your radio held cons
 | No sensor / No data | Check discovery, names, telemetry and receiver power. Reopen after discovery. |
 | New base | The sensor or reported uplink power has changed. Make a new mark. |
 
-**Found** asks you to confirm by sight and stops the timer. **New search** resets the readings and GPS memory. Nothing is saved to the SD card.
+On the Boxer and Pocket the selected command is highlighted in reverse video. **Found** asks you to confirm by sight and stops the timer. **New search** resets the readings and GPS memory. Nothing is saved to the SD card.
 
 **Info** shows the source and most recent eligible GPS reading seen while the tool was open. It needs fresh `GPS` and `Sats` data with at least six satellites. The age is time since observation. Satellite count cannot guarantee a good position. Check the coordinates before exiting. If power was lost before opening the tool, use DVR footage, previously saved telemetry or a separate buzzer.
 
 Signal strength cannot provide a compass bearing, exact distance or guaranteed location. A thrown battery or dead receiver stops live tracking. Terrain, antenna orientation, reflections and changing output power can mislead the search.
 
-## What changed and why
+## What changed in v0.2.0
+
+- The monochrome edition uses only standard black and white drawing calls and physical key events. Coordinates occupy separate rows. A wide display adds the reference value and a larger reading.
+- The colour edition adapts its fonts and shows the three-second change separately on 800×480.
+- The browser selector accepts a radio name or any of seven dimensions. It runs the corresponding Lua download, with simulated button controls on the monochrome layouts. You can share the current preview URL.
+- The [first colour release](SQ-Quad-Finder-v0.1.0.zip) remains available for existing links.
+
+## Original design review
 
 The concept comes from **Kraken Finder by KrakenFPVRC**. This is an independent implementation. The previous script, artwork and MSP code are not bundled.
 
@@ -49,7 +77,7 @@ TRSS measures the telemetry downlink at the transmitter. The 1RSS and 2RSS fallb
 
 ## Verification and limits
 
-Run `lua tests/replay.lua` from this directory using Lua 5.3 or 5.4. The test mocks the EdgeTX APIs and checks the screen text, bounds, loss and reacquisition, isolated spikes, positive and negative RSSI, power and antenna changes, GPS, keys, touch and mute. Display presets are 320×240, 480×272, 480×320, 320×480 and 800×480. Software replay and browser tests passed. Physical radio, thermal and outdoor range tests are pending.
+Run `lua tests/replay.lua` and `lua tests/mono.lua` from this directory using Lua 5.3 or 5.4. Run `python3 build.py` to check the shared signal code and package the two standalone scripts. The test mocks the EdgeTX APIs and checks the screen text, bounds, loss and reacquisition, isolated spikes, positive and negative RSSI, power and antenna changes, GPS, keys, touch and mute. Display presets are 320×240, 480×272, 480×320, 320×480 800×480, 128×64 and 212×64. Software replay and browser tests passed. Physical radio, thermal and outdoor range tests are pending.
 
 The web page runs the same download with the existing [Fengari runtime](../pack-lottery/test-bench/vendor/LICENSE.txt) and a local [adapter](demo.lua). It simulates telemetry and approximates radio fonts. Presets are snapshots. **Play walk** advances time. The browser starts muted. The radio starts with tones enabled. The site uses a Latin subset of Barlow Condensed ExtraBold Italic under the [SIL Open Font License](OFL.txt).
 

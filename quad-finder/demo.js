@@ -12,6 +12,62 @@ const notes = {
 };
 let run, audio, timer, index=0, scene='warmer', muted=true, labels=[], controls=[], keySet='', lastMode='';
 const path = [[0,-100],[14,-98],[43,-68],[55,-68],[80,-90],[90,-90],[111,-77],[119,0],[127,0],[128,-71],[154,-44],[166,-44]];
+// Five columns of seven pixels per character. The radio uses its own fonts.
+const glyphs={
+  A:'7e0909097e',B:'7f49494936',C:'3e41414122',D:'7f4141221c',E:'7f49494941',F:'7f09090901',
+  G:'3e4141497a',H:'7f0808087f',I:'00417f4100',J:'2040413f01',K:'7f08142241',L:'7f40404040',
+  M:'7f020c027f',N:'7f0408107f',O:'3e4141413e',P:'7f09090906',Q:'3e4151215e',R:'7f09192946',
+  S:'4649494931',T:'01017f0101',U:'3f4040403f',V:'1f2040201f',W:'7f2018207f',X:'6314081463',
+  Y:'0304780403',Z:'6151494543',
+  a:'2054545478',b:'7f48444438',c:'3844444420',d:'384444487f',e:'3854545418',f:'087e090102',
+  g:'0c5252523e',h:'7f08040478',i:'00447d4000',j:'2040443d00',k:'7f10284400',l:'00417f4000',
+  m:'7c04180478',n:'7c08040478',o:'3844444438',p:'7e1212120c',q:'0c1212147e',r:'7c08040408',
+  s:'4854545424',t:'043f444020',u:'3c4040207c',v:'1c2040201c',w:'3c4030403c',x:'4428102844',
+  y:'0c5050503c',z:'4464544c44',
+  0:'3e5149453e',1:'00427f4000',2:'4261514946',3:'2141454b31',4:'1814127f10',
+  5:'2745454539',6:'3e49494932',7:'0109710503',8:'3649494936',9:'264949493e',
+  ' ':'0000000000','-':'0808080808','+':'08083e0808',':':'0036360000','?':'0201510906',
+  '.':'0060600000',',':'0040300000','/':'2010080402'
+};
+for (const k in glyphs) glyphs[k]=glyphs[k].match(/../g).map(v=>parseInt(v,16));
+const paper='#b8caa5', dark='#152321';
+function monoText(x,y,str,flags) {
+  const size=flags%8, step=size===3?11:size===2?9:6, height=size===3?14:size===2?11:7;
+  const full=step*str.length, inv=flags&32;
+  if(flags&8) x-=Math.floor(full/2);
+  if(flags&16) x-=full;
+  if(inv){
+    ctx.fillStyle=dark;
+    ctx.fillRect(x-1,y-1,full+1,height+2);
+  }
+  ctx.fillStyle=inv?paper:dark;
+  for(const ch of str) {
+    const ink=glyphs[ch]||glyphs['?'];
+    for(let col=0;col<step-1;col++){
+      const mask=ink[Math.floor(col*5/(step-1))];
+      for(let row=0;row<height;row++) if(mask & (1<<Math.floor(row*7/height))) ctx.fillRect(x+col,y+row,1,1);
+    }
+    x+=step;
+  }
+}
+let mono=false, W=480, H=272;
+function chooseRadio(){
+  const opt=$('size').selectedOptions[0];
+  [W,H]=opt.dataset.screen.split('x').map(Number);
+  mono=H===64;
+  const dims=W+' × '+H;
+  $('layout').textContent=dims;
+  $('format').textContent=(mono?'Mono':'Colour')+' · '+dims;
+  $('edition').textContent=mono?'Get mono ZIP':'Get colour ZIP';
+  document.querySelector('.intro .download').href=document.querySelector(mono?'#mono .zip':'#colour .zip').href;
+  $('mono').classList.toggle('chosen',mono);
+  $('colour').classList.toggle('chosen',!mono);
+  $('unit').classList.toggle('mono',mono);
+  $('keys').hidden=!mono;
+  $('unit').classList.toggle('portrait',H>W);
+  $('glass').style.aspectRatio=W+'/'+H;
+}
+
 function font(height) {
   ctx.font = (height>=30?'800 ':height>=20?'700 ':'600 ')+Math.floor(height*.85)+'px Arial, sans-serif';
 }
@@ -20,11 +76,12 @@ function measure(str,height) {
   return Math.ceil(ctx.measureText(str).width);
 }
 function paint(op,x,y,a,b,c) {
-  ctx.fillStyle='#'+c.toString(16).padStart(6,'0');
+  ctx.fillStyle=mono?(c?dark:paper):'#'+c.toString(16).padStart(6,'0');
   if(op==='clear') { labels=[]; controls=[]; }
-  if(op!=='text') { ctx.fillRect(x,y,a,b); return; }
+  if(op!=='text' && op!=='mono') { ctx.fillRect(x,y,a,b); return; }
   labels.push(a);
-  if(y>=Math.floor(lcd.height/2*.815)) controls.push(a);
+  if(y>=(mono?56:Math.floor(H*.815))) controls.push(a);
+  if(mono){ monoText(x,y,a,b); return; }
   font(b);
   ctx.textBaseline='middle';
   ctx.fillText(a,x,y+b/2+1);
@@ -61,7 +118,7 @@ function display(action,v,w,h) {
         if(label==='SOUND') sound();
         if(label==='FOUND' || label==='INFO') pause();
         if(label==='NEW SEARCH' || label==='EXIT') { preset('weak'); return; }
-        display('tap',i+1,lcd.width/2,controls.length);
+        display('tap',i+1,W,controls.length);
         if(label==='SOUND' && !labels.includes('-- dBm')) beep(850,65);
       };
       return button;
@@ -88,11 +145,11 @@ function pause(){
 }
 function preset(name){
   index=0; pause(); scene=name;
-  const [w,h]=$('size').value.split('x').map(Number);
-  lcd.width=w*2; lcd.height=h*2;
-  ctx.setTransform(2,0,0,2,0,0);
-  $('glass').style.aspectRatio=w+'/'+h;
-  $('unit').classList.toggle('portrait',h>w);
+  const w=W,h=H;
+  const ratio=mono?1:2;
+  lcd.width=w*ratio; lcd.height=h*ratio;
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+
   display('preset',name,w,h);
 }
 function advance(){
@@ -103,20 +160,39 @@ function advance(){
   display('walk',r);
   if(index===path.at(-1)[0]){ index=0; pause(); }
 }
+function press(key){
+  const before=muted;
+  if(key===3) sound();
+  const wasDone=lastMode==='QUAD FOUND';
+  display('key',key);
+  if(controls.length!==4) pause();
+  if(wasDone && key===3 && labels[4]==='NO LINK') preset('weak');
+  if(key===3 && before && !muted && !labels.includes('-- dBm')) beep(850,65);
+}
 async function boot(){
+  const url=new URL(location.href);
+  const option=url.searchParams.get('radio');
+  if([...$('size').options].some(o=>o.value===option)) $('size').value=option;
+  chooseRadio();
+  $('size').onchange=()=>{
+    chooseRadio();
+    url.searchParams.set('radio',$('size').value);
+    url.hash='';
+    history.replaceState(null,'',url);
+    if(run) preset(scene);
+  };
   try {
-    const [src,adapter]=await Promise.all(['SCRIPTS/TOOLS/SQFind.lua','demo.lua'].map(async path=>{
-      const res=await fetch(path);
+    const [src,bw,adapter]=await Promise.all(['SCRIPTS/TOOLS/SQFind.lua','SCRIPTS/TOOLS/SQMono.lua','demo.lua'].map(async path=>{
+      const res=await fetch(path+'?v=020');
       if(!res.ok) throw new Error(path);
       return res.text();
     }));
-    run=fengari.load(adapter,'@demo.lua')()(src,paint,measure,beep);
+    run=fengari.load(adapter,'@demo.lua')()(src,bw,paint,measure,beep);
     preset(scene);
     $('loading').hidden=true;
     $('play').disabled=false;
-    $('size').disabled=false;
     presets.forEach(p=>{p.disabled=false;p.onclick=()=>preset(p.dataset.scene);});
-    $('size').onchange=()=>preset(scene);
+    document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>press(Number(b.dataset.key)));
     $('play').onclick=()=>{
       if(timer){ pause(); return; }
       if(!index || controls.length!==4) preset('weak');
@@ -130,10 +206,7 @@ async function boot(){
       const key={ArrowRight:1,ArrowLeft:2,Enter:3,Escape:5}[e.key];
       if(!key) return;
       e.preventDefault();
-      if(key===3) { sound(); pause(); }
-      const wasDone=lastMode==='QUAD FOUND';
-      display('key',key);
-      if(wasDone && key===3 && labels[4]==='NO LINK') preset('weak');
+      press(key);
     });
   } catch(err) {
     console.error(err);

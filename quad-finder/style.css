@@ -150,3 +150,33 @@ footer a{color:var(--gold)}
  nav a:nth-child(2){display:none}.tools{border:none}.actions{gap:13px}.actions .download,.actions .more{font-size:13px}.download{padding:13px 11px}
  .meta{font-size:10px}.intro:after{width:36px;height:36px;top:-8px}h1{font-size:15.4vw}
 }
+.picker{margin:25px 0 0;max-width:400px}
+.picker label,#format{font:700 12px/1.5 var(--mono);letter-spacing:.07em;color:var(--light);text-transform:uppercase}
+.picker label{display:block;margin-bottom:7px}
+.picker select{width:100%;border:1px solid #546261;border-radius:6px;background:#14201f;font-size:16px;font-weight:600;padding:12px 14px}
+.picker~.actions{margin:16px 0}
+.picker~.trail{margin-top:17px;width:78%}
+#format{letter-spacing:0;font-size:12px;text-transform:none;color:var(--gold)}
+#demo{scroll-margin:20px}
+#size{scroll-margin:80px}
+#unit.mono canvas{image-rendering:pixelated}
+#unit.mono #buttons{top:86%}
+#keys{display:grid;grid-template-columns:1fr 1fr 1.8fr 1.6fr;gap:8px;margin-top:14px}
+#keys button{font:700 14px/1 var(--mono);color:var(--chalk);border:1px solid #4a5958;border-bottom:3px solid #3e4948;background:linear-gradient(#2b3637,#202829);padding:13px 4px;min-height:42px;border-radius:8px}
+#keys button:hover,#keys button:active{border-color:var(--gold);color:var(--gold)}
+#keys button:active{transform:translateY(1px)}
+.versions{display:grid;gap:12px;margin:24px 0 19px}
+.versions>div{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;border:1px solid #43504b;border-radius:9px;padding:16px 18px;background:#101817}
+.versions .chosen{border-color:var(--gold)}
+.versions b{font-size:17px}
+.versions small{color:var(--light);grid-row:2;line-height:1.5;margin:4px 0}
+.zip,.single{text-align:center;font-size:14px}
+.zip{border-radius:5px;background:#263432;padding:8px 11px;font-weight:700;color:var(--gold)}
+.chosen .zip,.zip:hover{color:#111916;background:var(--gold)}
+.single{font:600 13px/2 var(--mono);text-decoration:underline;text-underline-offset:3px}
+.faq table{border-collapse:collapse;font-size:14px;color:var(--light);margin-top:16px;width:100%}
+.faq a{color:var(--gold);text-decoration:underline}
+.faq th,.faq td{text-align:left;padding:8px 5px 8px 0;border-bottom:1px solid #2d3939}
+.faq th{color:var(--gold)}.faq td:first-child{white-space:nowrap;padding-right:15px}
+@media(max-width:850px){.picker{max-width:none}.split{gap:33px}}
+@media(max-width:540px){.picker{margin-top:19px}.picker select{padding:10px 12px}.picker~.actions{margin:12px 0}.versions>div{padding:12px}.versions small{font-size:12px}.versions b{font-size:16px}#format{font-size:11px}.faq table{font-size:13px}.faq td:first-child{padding-right:8px}}

@@ -1,0 +1,275 @@
+local toolName = "TNS|SQ Finder Mono|TNE"
+-- Squadding Quads / Quad Finder 0.2.0 beta. EdgeTX 128x64 or 212x64.
+-- Disarm before use. Select with wheel or +/- then ENTER. EXIT goes back.
+-- Independent implementation. Concept credit: Kraken Finder by KrakenFPVRC.
+local W, H = LCD_W, LCD_H
+local floor, min, max, abs = math.floor, math.min, math.max, math.abs
+if H~=64 or (W~=128 and W~=212) then
+  return {run=function(e)
+    lcd.clear()
+    lcd.drawText(2,2,"SQ Finder Mono: use 128x64 or 212x64")
+    lcd.drawText(2,24,"Colour radio? Use SQFind.lua")
+    return e==EVT_VIRTUAL_EXIT and 1 or 0
+  end}
+end
+local wide=W==212
+local STEP, N = 20, 36  -- 5 Hz, up to 7.2 seconds drawn, in 10 ms ticks
+local sensors, s
+local function signed(n)
+  return (n > 0 and "+" or "") .. n
+end
+local function clock(t)
+  local sec = floor(max(0,t)/100)
+  return string.format("%02d:%02d",floor(sec/60),sec%60)
+end
+
+-- A surveyed spot and peak are useful across a brief outage, but not
+-- across a source change or a known change in uplink transmitter power.
+local function clearWindow()
+  s.raw1, s.raw2, s.avg, s.level, s.delta = nil,nil,nil,nil,nil
+  s.trend, s.count, s.head, s.trace = 0,0,0,{}
+end
+local function start(now, muted)
+  s = {mode="scan", selected=1, start=now, tick=now-STEP,
+       nextTone=now, muted=muted, lastGPS=now-100, reason="NO LINK"}
+  clearWindow()
+end
+local function init()
+  sensors = {}
+  if getSourceValue then
+    for _,name in ipairs({"TRSS","1RSS","2RSS","TQly","TPWR","GPS","Sats"}) do
+      local field = getFieldInfo(name)
+      if field then sensors[name] = field.id end
+    end
+  end
+  start(getTime(),false)
+end
+local function fresh(name)
+  if sensors[name] then
+    local v, current, recent = getSourceValue(sensors[name])
+    if current and recent then return v end
+  end
+end
+local function signal(name)
+  local r = fresh(name)
+  -- Some profiles give a magnitude. Reject zero and out-of-range sentinels.
+  if type(r) == "number" and abs(r) >= 2 and abs(r) <= 127 then return -abs(r) end
+end
+local function readLink(now)
+  if not getSourceValue then return nil,"UPDATE EDGETX" end
+  if not sensors.TRSS and not sensors["1RSS"] and not sensors["2RSS"] then
+    return nil,"NO SENSOR"
+  end
+  if getRSSI() <= 0 then return nil,"NO LINK" end
+  if sensors.TQly then
+    local q = fresh("TQly")
+    if type(q) ~= "number" or q <= 0 then return nil,"LINK LOST" end
+  end
+  local t = signal("TRSS")
+  if t then return t,"TRSS" end
+  -- Allow a short gap before moving from a previously working downlink.
+  if s.source == "TRSS" and now-s.last < 100 then return nil,"NO DATA" end
+  local a,b = signal("1RSS"), signal("2RSS")
+  if not a and not b then return nil,"NO DATA" end
+  -- Stay on the same antenna while it works. Never blend antennas.
+  if a and (s.source=="1RSS" or not b or (s.source~="2RSS" and a>=b)) then
+    return a,"1RSS"
+  end
+  return b,"2RSS"
+end
+local function gps(now)
+  if not sensors.GPS or not sensors.Sats or now-s.lastGPS < 40 or getRSSI() <= 0 then return end
+  s.lastGPS = now
+  if sensors.TQly then
+    local q = fresh("TQly")
+    if type(q)~="number" or q<=0 then return end
+  end
+  local p, n = fresh("GPS"), fresh("Sats")
+  if type(n)~="number" or n<6 or n>100 or type(p)~="table" then return end
+  local a,b = p.lat,p.lon
+  if type(a)=="number" and type(b)=="number" and abs(a)<=90 and abs(b)<=180
+    and (a~=0 or b~=0) then
+    s.lat,s.lon = string.format("%.5f",a),string.format("%.5f",b)
+    s.when = now
+  end
+end
+local function past(k)
+  return s.trace[(s.head-1-k)%N+1]
+end
+local function sample(now)
+  if now-s.tick < STEP then return end
+  if now-s.tick >= 2*STEP then
+    if s.raw1 then clearWindow() end
+    s.tick=now
+  else
+    s.tick=s.tick+STEP  -- carry late frames forward instead of drifting
+  end
+  gps(now)
+  local v,src = readLink(now)
+  if not v then
+    if s.raw1 then clearWindow() end
+    s.reason = src
+    if s.last and (src=="NO LINK" or src=="NO DATA") then s.reason="LINK LOST" end
+    return
+  end
+  local power
+  if src~="TRSS" then power=fresh("TPWR") end
+  if src~=s.source or power~=s.power then
+    if s.source then s.resetUntil=now+250 end
+    s.peak,s.mark=nil,nil
+    clearWindow()
+  end
+  s.source,s.power,s.last=src,power,now
+  local b,c=s.raw1,s.raw2
+  s.raw1,s.raw2=v,b
+  s.reason="SAMPLING"
+  if not c then return end
+  -- Reject isolated spikes before smoothing. Only filtered values set peaks.
+  local mid = v+b+c-min(v,b,c)-max(v,b,c)
+  s.avg = s.avg and (s.avg*0.60 + mid*0.40) or mid
+  s.level = floor(s.avg+0.5)
+  s.peak = max(s.peak or s.level,s.level)
+  s.head,s.count = s.head%N+1,min(N,s.count+1)
+  s.trace[s.head] = s.avg
+  if s.count>=18 then
+    -- Centroids of the two 3-sample windows are 3 seconds apart.
+    local d = (past(0)+past(1)+past(2)-past(15)-past(16)-past(17))/3
+    s.delta = floor(d+0.5)
+    if d>=4 then s.trend=1
+    elseif d<=-4 then s.trend=-1
+    elseif (s.trend==1 and d<2) or (s.trend==-1 and d>-2) then s.trend=0 end
+  end
+  if not s.muted and s.mode=="scan" and now>=s.nextTone and playTone then
+    local k = min(1,max(0,(s.avg+110)/65))
+    playTone(floor(430+1270*k),55,0,0)
+    s.nextTone = now+floor(18+128*(1-k))
+  end
+end
+
+local function status(now)
+  if not s.level then return s.reason end
+  if s.resetUntil and now<s.resetUntil then return "NEW BASE" end
+  if s.trend<0 then return "COLDER" end
+  if s.level>=-55 then return "STRONG" end
+  if s.trend>0 then return "WARMER" end
+  if not s.delta then return "SAMPLING" end
+  if s.level<=-92 then return "WEAK" end
+  return "STEADY"
+end
+-- End of shared telemetry
+-- A full-size mono glyph needs at most six pixels. Each line has 21 or 35 cells.
+local text=lcd.drawText
+local function centred(y,str,flag)
+  text(floor(W/2),y,str,CENTER+(flag or 0))
+end
+local function header(now)
+  lcd.clear()
+  text(1,0,"SQ",INVERS)
+  text(16,0,wide and "QUAD FINDER" or "FINDER")
+  text(wide and 113 or 59,0,s.source or "----")
+  text(W-1,0,clock((s.finish or now)-s.start),RIGHT)
+  lcd.drawFilledRectangle(0,8,W,1)
+end
+local hints={
+  ["NO SENSOR"]="Scan model sensors", ["NO DATA"]="Waiting for data",
+  ["UPDATE EDGETX"]="Needs fresh RSSI", ["NO LINK"]="Check telemetry",
+  ["LINK LOST"]="Retrace your steps", ["NEW BASE"]="Mark again",
+  COLDER="Go back", STRONG="Look around", WARMER="Keep going",
+  WEAK="Try new line", STEADY="Try new line", SAMPLING="Hold steady"
+}
+local function scan(now)
+  local key=status(now)
+  local hint=hints[key]
+  if s.level and key=="SAMPLING" then hint="Start walking" end
+  local large=wide and DBLSIZE or MIDSIZE
+  text(1,10,key,(wide or #key<=8) and large or 0)
+  text(W-1,wide and 10 or 12,(s.level or "--").." dBm",RIGHT+(wide and MIDSIZE or 0))
+  local cueY=wide and 26 or 24
+  text(1,cueY,hint)
+  if s.delta then text(W-1,cueY,(wide and "3s " or "")..signed(s.delta).." dB",RIGHT) end
+  if s.count>0 then
+    local full=wide and 10 or 12
+    for i=1,s.count do
+      local h=1+floor((full-1)*min(1,max(0,(past(i-1)+115)/75)))
+      local x=floor((N-i)*W/N)
+      lcd.drawFilledRectangle(x,44-h,floor((N-i+1)*W/N)-x-1,h)
+    end
+  elseif s.last and key=="LINK LOST" then
+    centred(35,"Last "..clock(now-s.last).." ago")
+  else
+    lcd.drawFilledRectangle(0,42,W,1)
+  end
+  local ref="No mark"
+  if s.mark then
+    local d=s.level and (signed(s.level-s.mark).."dB") or "--"
+    ref=wide and ("Mark "..s.mark.." / "..d) or ("Mark "..d)
+  end
+  text(1,45,"Best "..(s.peak or "--"))
+  text(W-1,45,ref,RIGHT)
+end
+local function detail(now)
+  if s.mode=="info" then
+    centred(10,s.lat and ("Last GPS "..clock(now-s.when).." ago") or "No GPS this session")
+    centred(19,s.lat and ("Lat "..s.lat) or "GPS optional")
+    centred(28,s.lon and ("Lon "..s.lon) or "6+ sats for capture")
+    centred(37,s.source=="TRSS" and "TRSS downlink" or (s.source and "Uplink power varies" or "Waiting for RSSI"))
+    centred(46,s.mark and ("Mark "..s.mark.." dBm") or "Keep disarmed")
+  elseif s.mode=="ask" then
+    centred(12,"Quad in sight?",MIDSIZE)
+    centred(29,"Confirm by sight")
+    centred(41,"Keep disarmed")
+  else
+    centred(11,"QUAD FOUND",MIDSIZE)
+    centred(26,"Hedge rescue by SQ")
+    centred(35,"Time "..clock(s.finish-s.start))
+    centred(44,s.peak and ("Best "..s.peak.." dBm") or "Recovered by sight")
+  end
+end
+local options = {
+  scan={"MARK","MUTE","INFO","FOUND"}, info={"BACK"},
+  ask={"BACK","YES, FOUND"}, done={"NEW SEARCH","EXIT"}
+}
+local function buttons()
+  local set=options[s.mode]
+  lcd.drawFilledRectangle(0,54,W,1)
+  for i,t in ipairs(set) do
+    if s.mode=="scan" and i==2 and s.muted then t="SOUND" end
+    text(floor((i-0.5)*W/#set),56,t,CENTER+(s.selected==i and INVERS or 0))
+  end
+end
+local function mode(name)
+  s.mode,s.selected=name,1
+end
+local function run(event)
+  local now=getTime()
+  if event==EVT_VIRTUAL_EXIT then
+    if s.mode=="scan" or s.mode=="done" then return 1 end
+    mode("scan")
+  end
+  if s.mode~="done" then sample(now) end
+  local n=#options[s.mode]
+  local pick
+  if event and (event==EVT_VIRTUAL_NEXT or event==EVT_VIRTUAL_INC) then s.selected=s.selected%n+1
+  elseif event and (event==EVT_VIRTUAL_PREV or event==EVT_VIRTUAL_DEC) then s.selected=(s.selected-2)%n+1
+  elseif event==EVT_VIRTUAL_ENTER then pick=s.selected
+  end
+  if pick then
+    if s.mode=="scan" then
+      if pick==1 and s.level then s.mark=s.level
+      elseif pick==2 then s.muted=not s.muted
+      elseif pick==3 then mode("info")
+      elseif pick==4 then mode("ask") end
+    elseif s.mode=="info" or (s.mode=="ask" and pick==1) then mode("scan")
+    elseif s.mode=="ask" then
+      s.finish=now
+      mode("done")
+      if not s.muted and playTone then playTone(1300,140,0,0) end
+    elseif pick==1 then start(now,s.muted)
+    else return 1 end
+  end
+  header(now)
+  if s.mode=="scan" then scan(now) else detail(now) end
+  buttons()
+  return 0
+end
+return {init=init, run=run}

@@ -2,7 +2,7 @@
 
 [Open the central tools hub](https://rcfamily772-commits.github.io/squadding-quads-overlays/tools/)
 
-- **[SQ Quad Finder](../quad-finder/)** helps locate a downed quad on foot with ExpressLRS signal comparisons, beeps and an optional last GPS reading. Try the Lua script in the browser before installing.
+- **[SQ Quad Finder](../quad-finder/)** helps locate a downed quad on foot with ExpressLRS signal comparisons, beeps and an optional last GPS reading. Choose your radio to try the colour or monochrome Lua script in the browser.
 - **[EdgeTX Theme Library](../edgetx-theme-studio/)** offers downloadable themes for all five EdgeTX colour screen sizes. Browse [SQ Bear Pithead](../edgetx-theme-studio/sq-bear-pithead/), [I Love AnalOG](../edgetx-theme-studio/i-love-analog/) and [Angry Karen](../edgetx-theme-studio/angry-karen/).
 - **[Squadding Quads FPV Dashboard](../sq-reactor/)** — Preview four EdgeTX telemetry layouts and download the v1.8.9.2 radio widget. Theme 10 selects Grand Prix ’92, Theme 9 selects Boy Wonder and Theme 8 selects Tailor.
 - **Pack Lottery** — Draw a real-world FPV challenge from six decks. Collect rare cards, earn achievements and build your Pilot Passport.
