@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1415">
+  <title>SQ Quad Finder · Lost drone finder for EdgeTX &amp; ELRS | Squadding Quads</title>
+  <meta name="description" content="Lost your FPV drone in the long grass? Try the interactive Squadding Quads signal finder, then download the free Lua tool for colour EdgeTX radios with ExpressLRS telemetry.">
+  <link rel="canonical" href="https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/">
+  <link rel="icon" href="quad.svg">
+  <link rel="preload" href="barlow.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../pack-lottery/test-bench/vendor/fengari.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="m5 19 14-14M6 5h13v13"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><path d="M3 21v-4m6 4v-9m6 9V7m6 14V2" stroke-width="3"/></symbol>
+</svg>
+<header><div class="wrap flex">
+  <a class="brand" href="../tools/"><b>SQ</b><span>Squadding Quads <small>Black Label Collection</small></span></a>
+  <nav aria-label="Page navigation">
+    <a href="#guide">Field guide</a><a href="#install">Install</a>
+    <a class="tools" href="../tools/">All tools <svg><use href="#external"/></svg></a>
+  </nav>
+</div></header>
+<main>
+  <section class="hero">
+    <div class="wrap split">
+      <div class="intro">
+        <p class="eyebrow"><svg><use href="#bars"/></svg> EdgeTX <i>/</i> ExpressLRS</p>
+        <h1>Quad <span>Finder</span></h1>
+        <p class="lead">Lost your quad in the long grass? Walk a few paces and let your radio tell you whether the signal’s getting stronger.</p>
+        <div class="actions">
+          <a class="download" href="SQ-Quad-Finder-v0.1.0.zip" download><svg><use href="#down"/></svg> Download for EdgeTX</a>
+          <a class="more" href="#install">Install guide <span>↓</span></a>
+        </div>
+        <p class="meta"><strong>v0.1.0 beta</strong> &nbsp;·&nbsp; Free Lua tool &nbsp;·&nbsp; GPS optional</p>
+        <div class="trail" aria-hidden="true">
+          <svg viewBox="0 0 480 105">
+            <g stroke="#576256" stroke-width="1"><path d="M0 72h42M21 51v42M357 52h116M415 0v105"/><circle cx="415" cy="52" r="47" stroke-dasharray="1 5"/></g>
+            <path d="M21 72C80 75 95 20 149 23S196 90 271 81Q307 77 337 54T379 41" stroke-dasharray="5 6" stroke="#c59850" stroke-width="1.7"/>
+            <path d="m216 56 3 12-13-1" stroke="#f6c071" stroke-width="2.4" transform="translate(-2 -3)"/>
+            <circle cx="21" cy="72" r="9" fill="#102025" stroke="#ffc263" stroke-width="2"/><circle cx="21" cy="72" r="3.5" fill="#ffc263"/>
+            <image href="quad.svg" x="380" y="17" width="70" height="70" transform="rotate(17 415 52)"/>
+          </svg>
+        </div>
+      </div>
+      <div id="demo" aria-label="Interactive radio demonstration">
+        <div class="flex demo-top">
+          <div class="eyebrow"><b class="led"></b> Radio simulator</div>
+          <label><span class="sr">Display size</span><select id="size" disabled>
+            <option value="480x272">480 × 272</option><option value="320x240">320 × 240</option>
+            <option value="480x320">480 × 320</option><option value="320x480">320 × 480</option>
+            <option value="800x480">800 × 480</option>
+          </select></label>
+        </div>
+        <div class="unit" id="unit">
+          <i></i><i></i><i></i><i></i>
+          <div class="glass" id="glass" tabindex="0" role="group" aria-label="Radio controls. Use left and right arrows, Enter and Escape.">
+            <canvas id="lcd" width="960" height="544" role="img" aria-label="Simulated EdgeTX radio"></canvas>
+            <div id="buttons"></div>
+            <div id="loading">Loading the radio script…</div>
+          </div>
+        </div>
+        <div class="flex demo-bar"><span>Simulated signal</span>
+          <button disabled id="play" aria-pressed="false"><i></i><span id="playText">Play walk</span></button>
+        </div>
+        <div class="presets" role="group" aria-label="Preview a signal status">
+          <button disabled data-scene="weak">Weak</button><button disabled data-scene="warmer">Warmer</button>
+          <button disabled data-scene="steady">Steady</button><button disabled data-scene="colder">Colder</button>
+          <button disabled data-scene="strong">Strong</button><button disabled data-scene="lost">Lost link</button>
+        </div>
+        <p id="cue" aria-live="polite">Try a signal status or play a simulated walk. The demo runs the downloadable Lua script.</p>
+      </div>
+    </div>
+  </section>
+  <section id="guide" class="wrap block">
+    <div class="eyebrow"><span class="rule"></span> Field guide</div>
+    <h2>From hand take-off to <span>hedge recovery.</span></h2>
+    <p class="preface">Disarm first and keep the quad disarmed. Start near the last place you saw it. You’ll need the receiver powered and sending telemetry.</p>
+    <div class="steps">
+      <article><div class="step-number">01 <svg viewBox="0 0 120 48"><path d="M4 40H116" stroke-dasharray="3 5"/><path d="M18 40V6l32 9-32 10M83 40V30m10 10V24m10 16V17m10 23V10"/></svg></div>
+        <h3>Mark a starting point</h3><p>Wait for the dBm reading. Press <b>Mark</b> beside a landmark. Keep the radio at the same height and angle as you walk.</p></article>
+      <article><div class="step-number">02 <svg viewBox="0 0 120 48"><path d="M2 34h16l8-10 9 12 14-21 11 12 15-14 8 6 20-13m-12 0h13v12"/></svg></div>
+        <h3>Compare short walks</h3><p><b>Warmer</b> means the signal has risen. From −90 to −76 dBm is a gain of 14 dB. The beeps get faster and higher as the reading rises.</p></article>
+      <article><div class="step-number">03 <svg viewBox="0 0 120 48"><path d="M2 40h28a15 15 0 0 0 0-30H12m9 10-10-10 10-8M70 42l-6-17m16 17-3-28m13 28 8-33m2 33 13-15"/></svg></div>
+        <h3>Double back if it falls</h3><p>If it stays <b>Colder</b>, return to the better spot and try another line. At <b>Strong</b>, check the grass and branches. Tap <b>Found</b> only when you see it.</p></article>
+    </div>
+    <aside><strong>What the numbers mean</strong><p>The number beside the walking cue shows the change over three seconds. The lower number compares your reading with your mark. Trees, reflections, antenna angles and power changes can fool both. Signal strength can’t tell you a distance or compass bearing.</p></aside>
+  </section>
+  <div class="band"><section id="install" class="wrap block install">
+    <div>
+      <div class="eyebrow"><span class="rule"></span> Radio setup</div>
+      <h2>Install <span>Quad Finder</span></h2>
+      <p>For colour EdgeTX radios with Lua and ExpressLRS telemetry. Designed for EdgeTX 2.11 and newer.</p>
+      <div class="actions">
+        <a class="download" href="SQ-Quad-Finder-v0.1.0.zip" download><svg><use href="#down"/></svg> Download ZIP</a>
+        <a class="more" href="SCRIPTS/TOOLS/SQFind.lua" download>Lua only <svg><use href="#down"/></svg></a>
+      </div>
+    </div>
+    <ol>
+      <li><h3>Copy one file</h3>Unzip the download and copy <code>SQFind.lua</code> into <code>/SCRIPTS/TOOLS/</code> on your radio’s SD card. Leave other files in place.</li>
+      <li><h3>Check your sensors</h3>With props removed and the receiver powered, open <b>Model → Telemetry → Discover new sensors</b>. Look for TRSS, 1RSS or 2RSS. Stop discovery once they appear.</li>
+      <li><h3>Open the tool</h3>After disarming, go to <b>SYS → Tools → SQ Quad Finder</b>. Try a short walk with the quad in sight. Keep an eye on VTX temperature. This tool leaves video power alone.</li>
+    </ol>
+  </section></div>
+  <section class="wrap block answers">
+    <div><div class="eyebrow"><span class="rule"></span> v0.1.0 beta</div><h2>Field <span>notes</span></h2>
+      <p>The browser demo runs the download with simulated telemetry and approximate radio fonts. Five screen layouts have passed software replay tests. Physical radio and outdoor testing are still pending.</p>
+      <a class="more" href="https://github.com/rcfamily772-commits/squadding-quads-overlays/tree/main/quad-finder">View source and tests <svg><use href="#external"/></svg></a>
+    </div>
+    <div class="faq">
+      <details open><summary>How do I use the controls?</summary><p>Tap the buttons on the radio or demo. On a radio with keys, use the wheel or +/− to select a button, Enter to confirm and Exit to go back or quit. Mark replaces your previous reference. Mute silences the finder. Info shows the signal source and any captured GPS position.</p><p>In the demo, select a status for a snapshot or press Play walk for a simulated search. Select Sound to hear the beeps. Each preset starts a fresh example with a mark already set.</p></details>
+      <details><summary>What if the battery came out?</summary><p>With no receiver power there’s no live signal to follow. Check your last DVR frame, flight logs or a separate lost-model buzzer. If the tool was already open, check Info for a previous GPS reading before closing it.</p></details>
+      <details><summary>Can I use it without GPS?</summary><p>Yes. The search uses radio signal strength. If fresh GPS and Sats readings are available with at least six satellites, Info keeps the latest coordinates and their age for this search. They may differ from the crash site. Closing the script or starting another search clears them.</p></details>
+      <details><summary>Why does the screen say No sensor or Link lost?</summary><p>No sensor means the script couldn’t find any of the three standard RSSI sensor names when it started. Discover them, check their names, then reopen the tool. Link lost means usable data stopped. Return to your last good spot. Beeps stop and the trend rebuilds when readings return.</p></details>
+      <details><summary>What are TRSS, 1RSS and 2RSS?</summary><p>TRSS is the telemetry signal received at your radio. The fallback sensors 1RSS and 2RSS measure the uplink at the quad. Dynamic transmitter power can skew them. A sensor switch or a detected uplink power change clears the mark, best and trend. New Base means you should mark again.</p></details>
+      <details><summary>Does it put the VTX into pit mode?</summary><p>No. Quad Finder reads telemetry only. It sends no VTX or flight controller commands and writes no settings. Monitor heat and battery condition during recovery.</p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap flex"><span>Squadding Quads &nbsp; / &nbsp; Black Label Collection</span><span>Concept credit to KrakenFPVRC for Kraken Finder</span><a href="../tools/">All tools ↑</a></div></footer>
+</body>
+</html>
