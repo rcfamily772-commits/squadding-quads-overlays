@@ -4,7 +4,7 @@ export {crc8, frame, Replies} from './serial.mjs';
 export const tileRows = Array.from({length: 4}, (_, row) =>
   Array.from({length: 7}, (_, col) => 160 + 24 * row + col));
 
-async function checkController(request) {
+export async function checkController(request) {
   const fc = String.fromCharCode(...await request(2));
   const api = await request(1);
   if (fc !== 'BTFL' || api[1] !== 1 || !(api[2] >= 47)) throw Error('Requires Betaflight MSP API 1.47 or later with four Custom Message elements.');
@@ -24,9 +24,9 @@ export async function updateRows(request,clear,report = () => {}) {
 }
 
 // Stable OSD item IDs from Betaflight osd_items_e, APIs 1.47 through 1.49.
-const messageItemIds = [81,82,83,84];
+export const messageItemIds = [81,82,83,84];
 
-function readLayout(data) {
+export function readLayout(data) {
   const count = data[7];
   if (!(data[0] & 1) || !(count > messageItemIds[3])) throw Error('The FC must expose four Custom Message elements.');
   const stats = 10 + 2 * count;
@@ -82,7 +82,7 @@ export async function centreRows(request,format,report = () => {}) {
   return 'Centred on Profile 3, column '+x+', rows '+y+'–'+(y+3)+' ('+dims.join(' × ')+'). Power-cycle to check in the goggles.';
 }
 
-if (typeof document !== 'undefined') {
+if (typeof document !== "undefined" && document.querySelector("#centre")) {
   const buttons = [...document.querySelectorAll('#write,#clear,#centre')];
   const status = document.querySelector('#usb-status');
   const layoutStatus = document.querySelector('#layout-status');

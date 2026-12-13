@@ -17,3 +17,59 @@ body{background:var(--bg)}header{background:#191c18}.bar{padding:15px 0}.brand{d
 #bandit-setup p{margin:8px 0}
 #bandit-setup pre{white-space:pre-wrap;padding:9px 12px;background:#161915;border-left:2px solid var(--hot);margin:8px 0}
 #bandit-setup summary{font-size:12px;padding:7px 0}
+
+/* Analogue throttle preview and setup */
+#preview,#setup,#uploader {scroll-margin-top:16px}
+#preview {grid-template-columns:minmax(0, .91fr) minmax(0, 1.25fr);gap:clamp(22px,4vw,52px)}
+#karen-title span, .install-steps h3 span, #stage-label {color:var(--hot)}
+.test-controls>p:not(.kicker){color:#d0d5c8;max-width:35ch}
+.test-controls label {display:flex;align-items:baseline;justify-content:space-between;font-weight:650}
+#throttle-value {font:700 24px/1.1 var(--mono)}
+#throttle {height:30px;cursor:pointer;margin:5px 0 10px}
+.quick-levels {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.quick-levels button {background:#131813;border:1px solid #555c50;color:var(--cream);font:700 14px/1.4 system-ui;padding:10px 4px;border-radius:4px;cursor:pointer}
+.quick-levels button[aria-pressed=true] {background:#3d2c20;color:#ffb381;border-color:var(--hot)}
+.quick-levels small {display:block;font:11px/1.6 var(--mono);color:#c0c6b8}
+.test-controls .actions {margin-top:20px}
+.pack {font-size:14px;font-weight:650}
+.lake {background:#0e120f;border:1px solid #465042;padding:6px}
+.screen img {height:auto}
+#overlay {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.readout {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:11px 7px 5px;font:600 clamp(11px,1.2vw,14px)/1.4 var(--mono);color:#ccd4c2}
+#demo-error {padding:0 12px}
+#setup p {max-width:82ch}
+.before {background:#242821;border-left:3px solid var(--hot);padding:13px 18px;margin:18px 0}
+.install-steps {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.install-steps section {padding:20px;background:var(--panel);border:1px solid var(--line)}
+.install-steps h3 {font-size:21px;margin:0;letter-spacing:-.03em}
+.install-steps h3 span {font:600 16px/1.2 var(--mono);margin-right:9px}
+.install-steps p:not(.note) {font-size:15px}
+.install-steps .note,#usb-status {margin:12px 0 0}
+#camera-standard {background:#181b17;min-height:42px;margin-left:5px;font-size:14px}
+#setup table {max-width:650px}
+#setup td b {color:#ffb183}
+#setup summary {padding:19px 0}
+#setup button:disabled {cursor:default}
+@media(max-width:780px){
+  #preview,.install-steps {grid-template-columns:minmax(0,1fr)}
+  #preview {gap:18px}
+  #preview .test-controls {display:contents}
+  #preview .kicker {grid-row:1;margin:0}
+  #karen-title {grid-row:2;margin:-9px 0 0;font-size:40px}
+  #preview .test-controls>p:not(.kicker) {grid-row:3;margin:-9px 0 0;max-width:none}
+  #preview .lake {grid-row:4}
+  #preview .test-controls .actions {margin:0;gap:13px}
+  #throttle {margin:-16px 0 -10px}
+  #preview .screen {grid-row:auto}
+  .install-steps section {padding:15px}
+  .install-steps .actions {gap:10px}
+  #setup table th {min-width:0}
+  .quick-levels button {font-size:13px}
+}
+@media(max-width:420px){
+  #preview .button {font-size:13px;padding:10px}
+  .pack {font-size:12px}
+  .readout {font-size:10px;padding:10px 2px 5px}
+  .quick-levels small {font-size:10px}
+  #setup td,#setup th {padding-right:6px}
+}

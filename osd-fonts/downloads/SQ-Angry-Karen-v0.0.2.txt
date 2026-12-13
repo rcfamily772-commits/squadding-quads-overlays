@@ -1,0 +1,110 @@
+SQUADDING QUADS    /    ANGRY KAREN v0.0.2    /    ANALOGUE
+
+Preview and USB installer
+https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/#preview
+
+Commanded throttle      Karen AUX       Profile     Display
+Below 75%               ~1000 µs           1        Normal
+75% up to 90%           ~1500 µs           2        Just the eyes
+90% and above           ~2000 µs           3        Full face
+
+The face takes over at exactly 90%. Lowering throttle reverses both steps.
+The display follows the stick. A fast punch can jump straight to the face.
+
+BEFORE YOU CONNECT
+
+Use a MAX7456-compatible Betaflight analogue OSD with all three profiles,
+four Custom Messages and MSP API 1.47 or newer. This includes analogue
+reception through VISOR. Use the Classic pack for digital systems.
+Remove all props. Keep ARM off. Save an FC backup, your original font,
+radio model and the previous message text. Keep a separate record of
+Custom Messages 1–4 using their original tool. The standard MSP text
+reader cannot back them up. Close Configurator when using the web tool.
+
+Upgrading from the old 95% effect? Replace the font AND the four messages.
+Replace the old single mix. You can keep the OSD adjustment if it already
+uses the same spare AUX in both fields with the full activation range.
+
+01    INSTALL THE FONT
+
+Select Angry Karen v0.0.2 in the Font Lab using desktop Chrome or Edge.
+Click Upload Karen v0.0.2 to quad and choose the disarmed FC. Wait for
+the restart. Alternatively, use Betaflight OSD > Font Manager to upload
+SQ-Angry-Karen-v0.0.2.mcm. Its fixed SQ boot logo holds the artwork.
+Other fonts and boot logos can overwrite these tiles.
+
+02    WRITE THE MESSAGES AND PROFILE POSITIONS
+
+Reconnect to the same FC on the installer page. If the FC uses AUTO,
+select PAL or NTSC to match the actual camera signal. Choose Write eyes
+& face. This replaces the four messages and their positions, checks the
+positions, then saves. If interrupted, power-cycle before saving any
+other settings, then repeat this step. Power-cycle after success.
+
+Zero-based coordinates for checking in the Betaflight OSD tab
+Message    Profile only    Column    PAL row    NTSC row    Glyphs (decimal)
+   1            2            12         7          6        173 to 178
+   2            3            12         6          5        160 to 165
+   3            3            12         7          6        184 to 189
+   4            3            12         8          7        208 to 213
+
+The USB writer sends binary character codes. Do not type the numbers as
+text. Messages 1 and 3 share a position on different profiles.
+
+03    EDGETX / JUMPER T22
+
+Use your actual throttle output as the logical switch source. On a
+linear rising channel that moves from -100 to +100, use these settings.
+
+Switch      Function     V1                    V2
+L01         a<x          Throttle (e.g. CH3)   +50
+L02         a<x          Throttle (e.g. CH3)   +80
+
+Choose free logical switch numbers or reuse the previous Karen switches.
+Leave AND empty and delays and duration at zero. For a curved or limited
+output use the readings at 75% and 90% travel in Channel Monitor. For a
+falling output use a>x with those readings.
+
+On a spare transmitted channel (example CH8 / AUX 4), replace the old
+Karen mix with exactly two lines. Leave your throttle, ARM, flight mode
+and other control channels untouched.
+
+Mix         Source       Weight     Multiplex     Switch     Offset
+CH8 line 1  L01          -50%       Add           empty        0
+CH8 line 2  L02          -50%       Add           empty        0
+
+Keep BOTH minus signs. No curves, no delay or slow, normal output
+direction and all flight modes. Verify CH8 steps from -100% to 0% to
++100% while throttle continues smoothly. If it skips the middle, check
+both switch thresholds and that both lines use Add.
+
+04    BETAFLIGHT
+
+At idle after the power-cycle, open Receiver. Confirm your chosen AUX
+moves in the three steps above. Use the actual AUX number in both fields
+of one enabled row under Expert Mode > Adjustments.
+
+When channel    AUX 4 (example)
+Range           900–2100 µs
+Then apply      OSD Profile Selection
+Via channel     AUX 4 (same AUX)
+
+In OSD, enable your voltage, link quality and warnings on all three
+profiles and keep them outside the centre. Save and exit the CLI.
+
+05    PROPS-OFF BENCH CHECK
+
+Disarmed with yaw centred, test 0%, 74%, 75%, 89%, 90% and 100%, then
+reverse. Check the AUX values and the goggles against the table above.
+Fit the video transmitter antenna and provide cooling if powering it.
+Return to idle. Power-cycle and repeat. Keep the effect disabled if it
+blocks your view or hides essential telemetry.
+
+RESTORE
+
+Disable the OSD Profile Selection adjustment, select Profile 1 and hide
+the four message elements. Restore the previous text, font and radio
+model. To return to the original 95% effect, follow the Classic guide.
+https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/karen-classic.html
+
+Software tested with a simulated FC. Physical hardware testing is pending.

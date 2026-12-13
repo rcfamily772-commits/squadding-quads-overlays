@@ -1,4 +1,5 @@
-import {catalogue, loadFont, writeMcm, glyphCount, recordSize} from './catalogue.mjs?v=3';
+import {profileAt,stageRows,inspectKaren,writeKaren} from './karen-v2.mjs?v=2';
+import {catalogue, loadFont, writeMcm, glyphCount, recordSize} from './catalogue.mjs?v=4';
 import {getRetroStyles, getLetters, applyLetters, collections} from './retro.mjs';
 import {withBoot, bootNames} from './boot.mjs';
 import {openConnection} from './serial.mjs';
@@ -13,6 +14,9 @@ const originals = new Map();
 const search = byId('retro-search'), picker = byId('retro-font'), bootChoice = byId('boot-choice');
 let retroStyles = [], revision = 0, lastRetro;
 const captions = {flight:'SQ field footage · simulated telemetry', specimen:'12 × 18 px per glyph', boot:'Betaflight startup logo · 288 × 72 px'};
+const karenFont = catalogue.find(style=>style.id==='angry-karen');
+const throttle = byId('throttle'), writeButton = byId('write');
+let extraAtlas;
 let armPreviewTimer;
 const initial = new URLSearchParams(location.search);
 if (Object.hasOwn(bootNames, initial.get('boot'))) bootChoice.value = initial.get('boot');
@@ -40,9 +44,34 @@ function glyph(ctx, atlas, id, x, y, scale = 1) {
 function word(ctx, atlas, value, x, y, scale = 1) {
   Array.from(value).forEach((letter, i) => glyph(ctx, atlas, letter.charCodeAt(0), x + i * 12 * scale, y, scale));
 }
-function portrait(ctx, atlas, x, y, scale = 1) {
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 7; col++) glyph(ctx, atlas, 160 + row * 24 + col, x + col*12*scale, y + row*18*scale, scale);
+function showStage(ctx, atlas, profile, centreX, centreY, scale=1) {
+  const rows = stageRows(profile);
+  const x=centreX-36*scale, y=centreY-rows.length*9*scale;
+  rows.forEach((row,r)=>row.forEach((code,c)=>glyph(ctx,atlas,code,x+c*12*scale,y+r*18*scale,scale)));
+}
+function showThrottle() {
+  const level = Number(throttle.value), p = profileAt(level);
+  const label = ['Normal OSD','Eyes only','Full face'][p-1];
+  byId('throttle-value').textContent=level+'%';
+  byId('stage-label').textContent='Profile '+p+' · '+label;
+  byId('aux-value').textContent='AUX ≈ '+(500+500*p)+' µs';
+  throttle.setAttribute('aria-valuetext',level+'%, '+label+', Profile '+p);
+  for(const btn of document.querySelectorAll('[data-level]')) {
+    btn.setAttribute('aria-pressed',profileAt(Number(btn.dataset.level))===p);
+  }
+  const overlay = byId('overlay'), ctx=overlay.getContext('2d');
+  overlay.setAttribute('aria-label','Simulated NTSC view at '+level+'% throttle. '+label);
+  ctx.clearRect(0,0,360,234);
+  if (extraAtlas) showStage(ctx,extraAtlas,p,180,117);
+  if (selected?.id==='angry-karen' && mode==='flight') render();
+}
+async function loadDemo() {
+  byId('demo-error').hidden=true;
+  try {
+    extraAtlas=makeAtlas(await loadStyle(karenFont));
+    showThrottle();
+  } catch {
+    byId('demo-error').hidden=false;
   }
 }
 const field = new Image();
@@ -73,12 +102,12 @@ function render() {
   } else if (mode === 'flight') {
     word(ctx,atlas,'24.1V',12,8); word(ctx,atlas,'LQ 99',w-72,8);
     word(ctx,atlas,'02:46',12,h-26); word(ctx,atlas,'ACRO',w-60,h-26);
-    if (karen) portrait(ctx,atlas,138,Math.floor((h-72)/2));
+    if (karen) showStage(ctx,atlas,profileAt(Number(throttle.value)),180,Math.floor(h/2));
     else if (!bandit) { ctx.strokeStyle = '#ffffff'; ctx.strokeRect(176,Math.floor(h/2)-3,7,6); }
   } else {
     const scale = karen ? 1 : 2;
     const centre = Math.floor(h/2);
-    if (karen) portrait(ctx,atlas,138,centre-45);
+    if (karen) showStage(ctx,atlas,3,180,centre-9);
     else word(ctx,atlas,selected.sample,Math.floor((w-12*scale*selected.sample.length)/2),centre-29,scale);
     const sample = karen ? 'ANGRY KAREN' : '0123456789';
     word(ctx,atlas,sample,Math.floor((w-12*sample.length)/2),centre+(karen?31:18));
@@ -87,7 +116,7 @@ function render() {
       ctx.beginPath();ctx.moveTo(x+dx*7,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*7);ctx.stroke();
     }
   }
-  canvas.setAttribute('aria-label', `${selected.name} ${mode === 'boot' ? bootNames[bootChoice.value]+' boot screen' : mode} preview`);
+  canvas.setAttribute('aria-label', `${selected.name} ${mode === 'boot' ? (karen?'SQ':bootNames[bootChoice.value])+' boot screen' : mode} preview`);
 }
 function previewMode(next) {
   clearTimeout(armPreviewTimer);
@@ -117,7 +146,7 @@ function loadStyle(style) {
 }
 async function select(style) {
   if (busy) return;
-  const bandit = style.id === 'caa-bandit';
+  const bandit = style.id === 'caa-bandit', karen = style.id === 'angry-karen';
   const ticket = ++revision, boot = bootChoice.value;
   if (mode === 'arm' || (bandit && mode === 'boot')) previewMode('flight');
   selected = style; activeFont = null;
@@ -132,13 +161,15 @@ async function select(style) {
   byId('description').textContent = style.description;
   byId('trigger-link').hidden = style.id !== 'angry-karen';
   byId('bandit-setup').hidden = !bandit;
-  bootChoice.closest('label').hidden = bandit;
+  bootChoice.closest('label').hidden = bandit || karen;
+  byId('pick-karen').textContent = karen ? 'Go to the font uploader ↑' : 'Select Angry Karen and go to uploader ↑';
+  byId('install-font').lastChild.textContent=karen?' Upload Karen v0.0.2 to quad':' Upload font to quad';
   const bootButton = byId('boot');
   bootButton.textContent = bandit ? 'Simulate arm' : 'Boot screen';
   bootButton.disabled = bandit;
   const packs = {
     'caa-bandit':['SQ-CAA-Bandit-Pack-v0.0.1.zip','CAA Bandit pack ↓'],
-    'angry-karen':['SQ-Angry-Karen-Pack.zip','Digital + analogue pack ↓'],
+    'angry-karen':['SQ-Angry-Karen-v0.0.2.zip','Karen v0.0.2 pack ↓'],
     'full-send':['SQ-Full-Send-Analogue-Pack-v1.zip','Full Send pack ↓']
   };
   const extra = byId('style-extra'), pack = packs[style.id];
@@ -149,12 +180,12 @@ async function select(style) {
   status.textContent = 'Loading font…';
   try {
     const original = await loadStyle(style);
-    const bytes = bandit ? original : await withBoot(original, boot);
+    const bytes = bandit || karen ? original : await withBoot(original, boot);
     if (ticket !== revision) return;
     activeFont = {bytes, atlas:makeAtlas(bytes)};
     downloadUrl = URL.createObjectURL(new Blob([writeMcm(bytes)],{type:'application/octet-stream'}));
     save.href = downloadUrl;
-    save.download = bandit ? 'SQ-CAA-Bandit.mcm' : `SQ-${style.id}${boot === 'sq' ? '' : '-karen-boot'}.mcm`;
+    save.download = karen ? 'SQ-Angry-Karen-v0.0.2.mcm' : bandit ? 'SQ-CAA-Bandit.mcm' : `SQ-${style.id}${boot === 'sq' ? '' : '-karen-boot'}.mcm`;
     bootButton.disabled = false;
     upload.disabled = !available;
     status.textContent = available ? 'Choose your FC’s USB port when prompted.' : 'For USB upload, open this page in desktop Chrome or Edge. You can download the font here.';
@@ -176,7 +207,7 @@ function addChoice(style) {
   loadStyle(style).then(bytes => {
     const atlas = makeAtlas(bytes);
     const ctx = specimen.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    if (style.id === 'angry-karen') { portrait(ctx,atlas,0,0,.5); word(ctx,atlas,'95%',54,9); }
+    if (style.id === 'angry-karen') { showStage(ctx,atlas,2,36,18); }
     else if (style.id === 'caa-bandit') word(ctx,atlas,'SQ/01',0,0,2);
     else word(ctx,atlas,'AB09',0,0,2);
   }).catch(() => { /* The main panel reports a failed load and supports retry. */ });
@@ -186,7 +217,7 @@ upload.onclick = async () => {
   if (!activeFont || busy || !available) return;
   if (document.querySelector('#write:disabled')) { status.textContent = 'Finish the Karen setup operation first.'; return; }
   busy = true; const font = activeFont;
-  const controls = [upload,search,picker,bootChoice,...list.querySelectorAll('button'),...document.querySelectorAll('#write,#clear,#centre')].filter(b => !b.disabled);
+  const controls = [upload,search,picker,bootChoice,byId('pick-karen'),byId('camera-standard'),...list.querySelectorAll('button'),...document.querySelectorAll('#write,#clear,#centre')].filter(b => !b.disabled);
   controls.forEach(b => b.disabled = true);
   status.textContent = 'Select your flight controller…'; progress.hidden = true; progress.value = 0;
   let connection;
@@ -195,10 +226,12 @@ upload.onclick = async () => {
     const port = await navigator.serial.requestPort();
     status.textContent = 'Checking Betaflight, armed state and OSD hardware…';
     connection = await openConnection(port);
+    if (selected === karenFont) await inspectKaren(connection.request);
     status.textContent = await uploadFont(connection.request,font.bytes,(done,total) => {
       progress.hidden = false; progress.value = done;
       if (done === 1 || done % 16 === 0) status.textContent = `Writing ${selected.name} · ${done}/${total} glyphs`;
     });
+    if (selected === karenFont) status.textContent += ' Continue with step 2 below.';
   } catch (error) {
     status.textContent = error.name === 'NotFoundError' ? 'No port selected. Choose Upload font to try again.' : error.message;
   } finally {
@@ -261,11 +294,52 @@ async function populateRetro() {
 new ResizeObserver(render).observe(byId('display'));
 byId('font-count').textContent = `${catalogue.length} SQ originals`;
 catalogue.forEach(addChoice);
-select(catalogue.find(style => '#'+style.id === location.hash) || catalogue[0]);
+const startKaren = initial.get('font')==='angry-karen' || ['#preview','#setup','#centre-portrait','#install-system'].includes(location.hash);
+select(startKaren ? karenFont : catalogue.find(style => '#'+style.id === location.hash) || catalogue[0]);
 if (initial.get('view') === 'boot' && selected.id !== 'caa-bandit') previewMode('boot');
 byId('retry-catalogue').onclick = populateRetro;
 populateRetro();
-for (const link of document.querySelectorAll('a[href="#install-system"],a[href="#centre-portrait"]')) {
-  link.addEventListener('click', () => { document.querySelector(link.hash).open = true; });
+for (const btn of document.querySelectorAll('[data-level]')) btn.onclick=()=>{
+  throttle.value=btn.dataset.level;
+  showThrottle();
+};
+throttle.oninput=showThrottle;
+showThrottle();
+byId('retry-demo').onclick=loadDemo;
+loadDemo();
+byId('pick-karen').onclick = () => {
+  if (busy) return;
+  select(karenFont);
+  previewMode('flight');
+  byId('uploader').scrollIntoView({block:'center'});
+};
+writeButton.onclick = async () => {
+  const output=byId('usb-status');
+  if (busy) return;
+  if (!available) { output.textContent='Use desktop Chrome or Edge over HTTPS to write the profiles.'; return; }
+  const format=byId('camera-standard').value;
+  const controls=[writeButton,byId('camera-standard'),upload,search,picker,bootChoice,byId('pick-karen'),...list.querySelectorAll('button')].filter(b=>!b.disabled);
+  busy=true;
+  controls.forEach(b=>b.disabled=true);
+  let connection;
+  window.addEventListener('beforeunload',leaveWarning);
+  try {
+    const port=await navigator.serial.requestPort();
+    output.textContent='Checking the flight controller and OSD…';
+    connection=await openConnection(port);
+    output.textContent=await writeKaren(connection.request,format,t=>output.textContent=t);
+  } catch(e) {
+    output.textContent=e.name==='NotFoundError'?'No device selected.':e.message+' If writing started, power-cycle before saving anything else, then retry.';
+  } finally {
+    if (connection) { try { await connection.close(); } catch {} }
+    controls.forEach(b=>b.disabled=false);
+    upload.disabled=!available || !activeFont;
+    picker.disabled=!retroStyles.length || !picker.querySelector('optgroup');
+    busy=false;
+    window.removeEventListener('beforeunload',leaveWarning);
+  }
+};
+if (!available) {
+  writeButton.disabled=true;
+  byId('usb-status').textContent='Open this page in desktop Chrome or Edge over HTTPS for USB setup.';
 }
-if (['#install-system','#centre-portrait'].includes(location.hash)) document.querySelector(location.hash).open = true;

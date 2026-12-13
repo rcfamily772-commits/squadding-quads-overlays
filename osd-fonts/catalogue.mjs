@@ -6,7 +6,7 @@ export const catalogue = [
   {id:'pit-board', name:'Pit Board', kind:'Race', sample:'PIT BOARD', description:'Broad, square strokes give lap times and flight numbers the look of a pit board.', file:base, hash:baseHash},
   {id:'dot-matrix', name:'Dot Matrix', kind:'Retro', sample:'DOT MATRIX', description:'An open dot grid gives the capitals and digits the texture of an old timing display.', file:base, hash:baseHash},
   {id:'caa-bandit', name:'CAA Bandit', kind:'Civil service', sample:'FORM 01', description:'A monochrome flight form with fixed-width lettering. On each successful arm, the helpline caller appears on Form SQ/01 for one second.', file:'downloads/SQ-CAA-Bandit.mcm', hash:'4346092d08a574a47c5b4d3313cf6d3fd9cc5609d5b21e86fa1dbbdff25ce039'},
-  {id:'angry-karen', name:'Angry Karen', kind:'Comedy', sample:'ANGRY KAREN', description:'Full Send lettering with the centred grey Karen portrait. Add the 95% trigger to call her up in flight.', file:'downloads/SQ-Angry-Karen.mcm', hash:'922741f38b03b0862c070194ac6b3a14bf7074e18270470cdba5c62cc594b9bb'},
+  {id:'angry-karen', name:'Angry Karen', kind:'v0.0.2 · Analogue', sample:'ANGRY KAREN', description:'At 75% throttle you get the stare. At 90% you get the full face. This font includes a fixed SQ boot screen. Complete the profile and radio setup below after uploading.', file:'downloads/SQ-Angry-Karen-v0.0.2.mcm', hash:'cf5295b7435e7941768f3b8b1666d3004f4594e578ebbeabf1473ff24600bfd6'},
 ];
 
 // Seven rows of five bits, authored for the SQ grid faces.
