@@ -1,0 +1,180 @@
+/* Shared masthead, controls and install typography come from the Theme Library. */
+.collection-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: clamp(32px, 4.6vw, 68px) 34px;
+}
+.collection-intro .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  color: #843025;
+}
+.collection-intro .eyebrow::before {
+  content: "";
+  height: 2px;
+  width: 28px;
+  background: currentColor;
+}
+.collection-intro h1 {
+  text-transform: none;
+  margin: 12px 0 0;
+  font-size: clamp(43px, 5.55vw, 75px);
+  line-height: 1;
+  letter-spacing: -.072em;
+}
+.collection-intro h1 span { color: #9f2829; }
+.collection-intro .intro {
+  flex: 0 0 33%;
+  max-width: 360px;
+  padding-bottom: 3px;
+  color: #55464b;
+  font-size: clamp(16px, 1.28vw, 18px);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.controls[hidden] { display: none; }
+.controls label, .screens {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.controls label { gap: 14px; }
+.controls button, .controls select {
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 3px;
+  min-height: 44px;
+}
+.screens, .controls select {
+  border: 1px solid #a79788;
+  background: #fffbf1;
+  border-radius: 5px;
+}
+.screens { padding: 3px; }
+.controls button { padding: 9px 20px; }
+.controls button:hover { background: #f0e6d9; }
+.controls button[aria-pressed="true"] { color: #fff9ef; background: var(--ink); }
+.controls select { padding: 0 14px; min-height: 52px; }
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: clamp(16px, 2vw, 28px);
+  align-items: start;
+}
+.theme {
+  background: var(--night);
+  color: var(--cream);
+  border-radius: 5px;
+  overflow: hidden;
+  scroll-margin-block-start: 100px;
+}
+.theme:target { outline: 2px solid var(--red); outline-offset: 4px; }
+.theme :focus-visible { outline-color: white; }
+.theme .art {
+  display: block;
+  aspect-ratio: 3/2;
+  background: #100f15;
+  cursor: zoom-in;
+}
+.art:focus-visible { outline-offset: -5px; }
+.art img { width: 100%; height: 100%; object-fit: contain; }
+.themes[data-size="320x480"] .art { aspect-ratio: 1/1.12; }
+.themes[data-size="320x240"] .art { aspect-ratio: 4/3; }
+.themes[data-size="480x272"] .art { aspect-ratio: 480/272; }
+.themes[data-size="800x480"] .art { aspect-ratio: 800/480; }
+.theme-copy { padding: clamp(17px, 1.9vw, 28px); }
+.theme .eyebrow { text-transform: uppercase; color: var(--gold); }
+.theme h2 {
+  margin: 8px 0 10px;
+  font-size: clamp(24px, 2.6vw, 36px);
+  line-height: 1.12;
+}
+.theme .intro {
+  min-height: 3em;
+  color: #f1e5dc;
+  font-size: clamp(15px, 1.23vw, 17px);
+  line-height: 1.5;
+}
+.theme details {
+  border: none;
+  padding: 4px 0 16px;
+  margin-top: 8px;
+}
+.theme summary { flex-wrap: wrap; justify-content: flex-start; gap: 9px; padding-block: 9px; }
+.theme summary::after { color: var(--gold); margin-left: auto; }
+.theme summary:hover { text-decoration: underline; }
+.thread { order: 1; display: flex; height: 14px; flex: 0 0 100%; }
+.thread i { flex: 1; background: var(--swatch); }
+.thread i:first-child { border-radius: 2px 0 0 2px; }
+.thread i:last-child { border-radius: 0 2px 2px 0; }
+.theme dl { margin: 5px 0; font: 13px/1.6 ui-monospace, monospace; }
+.theme dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-top: 1px solid #ffffff30;
+}
+.theme dt { display: flex; gap: 8px; align-items: center; }
+.theme dt::before { content: ""; width: .95em; height: .95em; background: var(--swatch); border: 1px solid #ffffff54; }
+.theme dd { margin: 0; }
+.theme .download { width: 100%; }
+.theme .download:hover { background: white; }
+.theme-actions { display: flex; justify-content: space-between; align-items: center; }
+.theme-actions a { padding: 17px 0 3px; font-size: 14px; font-weight: 650; text-underline-offset: 3px; }
+.theme-actions a:hover { color: var(--gold); }
+.theme-actions .resolution { color: var(--cream); font-size: 12px; padding-top: 14px; }
+.collection-note { margin-block: 22px 40px; max-width: 850px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.collection-page .install-steps li { display: flex; flex-direction: row; }
+.collection-page .install h2 { letter-spacing: -.05em; }
+.collection-page .pack-info h3 { margin-bottom: 8px; }
+.paths { margin-block: 0 13px; font-size: 14px; }
+.paths div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+.paths dd { margin: 0; }
+@media (max-width: 960px) {
+  .collection-intro { display: block; padding-block: 36px 24px; }
+  .collection-intro .intro { margin-top: 14px; max-width: 650px; }
+  .theme-copy { padding: 15px; }
+  .theme .intro { min-height: 4.5em; }
+  .controls button { padding-inline: 12px; }
+}
+@media (max-width: 740px) {
+  .collection-page { scroll-padding-top: 150px; }
+  .collection-page .studio-name, .collection-page .mast-divider { display: none; }
+  .collection-page .measure { max-width: 500px; }
+  .collection-intro { padding-block: 26px 16px; }
+  .collection-intro h1 { font-size: clamp(38px, 10.3vw, 59px); }
+  .collection-intro h1 span { margin: 0; }
+  .collection-intro .intro { font-size: 16px; }
+  .controls { position: sticky; top: 0; background: var(--paper); z-index: 1; padding-block: 10px; gap: 7px; }
+  .controls label, .screens { width: 100%; }
+  .controls button { flex: 1; padding-inline: 5px; }
+  .controls select { width: 100%; min-height: 44px; padding-inline: 8px; }
+  .controls label > span { display: none; }
+  .themes { grid-template-columns: 1fr; gap: 21px; }
+  .theme { scroll-margin-block-start: 125px; }
+  .theme h2 { font-size: clamp(28px, 7.5vw, 38px); }
+  .theme-copy { padding: 21px; }
+  .theme .intro { font-size: 16px; min-height: auto; }
+  .theme-actions a { padding: 15px 0 5px; }
+  .collection-note { margin-block: 20px 30px; }
+  .collection-page .install { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-height: 510px) {
+  .controls { position: static; }
+}

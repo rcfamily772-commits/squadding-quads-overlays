@@ -4,9 +4,23 @@
 
 | Theme | Release | Download |
 | --- | --- | --- |
+| [SQ Sleigh Shift](sq-christmas-jumper/index.html#sleigh) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Sleigh-Shift-EdgeTX-v0.0.1.zip) |
+| [SQ Silent Night](sq-christmas-jumper/index.html#karen) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Silent-Night-EdgeTX-v0.0.1.zip) |
+| [SQ Woolly FPV](sq-christmas-jumper/index.html#wool) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Woolly-FPV-EdgeTX-v0.0.1.zip) |
 | [SQ Bear Pithead](sq-bear-pithead/) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Bear-Pithead-EdgeTX-v0.0.1.zip) |
 | [I Love AnalOG](i-love-analog/) | 0.0.1 | [Universal colour-radio ZIP](downloads/I-Love-AnalOG-EdgeTX-v0.0.1.zip) |
 | [Angry Karen](angry-karen/) | 0.0.2 | [Universal colour-radio ZIP](downloads/Angry-Karen-EdgeTX-Theme-Pack.zip) |
+
+## SQ Christmas Jumper
+
+[Compare the three knits](sq-christmas-jumper/index.html) on a Jumper T22 or T15 at 480 × 320, or choose 320 × 240, 320 × 480 portrait, 480 × 272 or 800 × 480. Each ZIP includes all five wallpapers, matching startup and shutdown PNGs, theme selector artwork and 13 interface colours. Quick Menu colours require EdgeTX 2.12 or later.
+
+1. Extract one ZIP and back up the radio storage. Copy the theme folder inside `THEMES` into the radio’s `/THEMES/` directory. Use `SQSleigh` for SQ Sleigh Shift, `SQSilent` for SQ Silent Night or `SQWoolly` for SQ Woolly FPV. The theme file sits one level down, for example `/THEMES/SQSleigh/theme.yml`.
+2. For optional power artwork, back up any existing `/IMAGES/splash.png` and `/IMAGES/shutdown.png`. Copy only the two files from the appropriate `OPTIONAL/<width>x<height>/IMAGES/` folder to `/IMAGES/`. These are global files. Changing themes leaves them in place.
+3. Eject the drive and restart the radio. In **Radio Settings → Themes**, long-press the new theme and choose **Set Active**.
+4. To undo, reactivate your previous theme and remove only the new theme folder. Restore your original power images, or remove the new ones if no originals existed. Eject and restart.
+
+The selector previews are illustrations. These Christmas themes have not been tested on physical radios.
 
 ## Angry Karen
 
