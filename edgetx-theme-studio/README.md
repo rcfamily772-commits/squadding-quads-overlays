@@ -4,12 +4,25 @@
 
 | Theme | Release | Download |
 | --- | --- | --- |
+| [SQ WebFPV Bando](webfpv/#bando) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-WebFPV-Bando-EdgeTX-v0.0.1.zip) |
+| [SQ WebFPV Field](webfpv/#field) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-WebFPV-Field-EdgeTX-v0.0.1.zip) |
 | [SQ Sleigh Shift](sq-christmas-jumper/index.html#sleigh) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Sleigh-Shift-EdgeTX-v0.0.1.zip) |
 | [SQ Silent Night](sq-christmas-jumper/index.html#karen) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Silent-Night-EdgeTX-v0.0.1.zip) |
 | [SQ Woolly FPV](sq-christmas-jumper/index.html#wool) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Woolly-FPV-EdgeTX-v0.0.1.zip) |
 | [SQ Bear Pithead](sq-bear-pithead/) | 0.0.1 | [Universal colour-radio ZIP](downloads/SQ-Bear-Pithead-EdgeTX-v0.0.1.zip) |
 | [I Love AnalOG](i-love-analog/) | 0.0.1 | [Universal colour-radio ZIP](downloads/I-Love-AnalOG-EdgeTX-v0.0.1.zip) |
 | [Angry Karen](angry-karen/) | 0.0.2 | [Universal colour-radio ZIP](downloads/Angry-Karen-EdgeTX-Theme-Pack.zip) |
+
+## SQ WebFPV
+
+[Preview both maps](webfpv/) on all five colour screen sizes. Bando pairs a sunset at the colliery with coral and plum menus. Field uses mint and gold over pine green. Each theme includes 13 interface colours, titled and text-free backgrounds, and optional startup and shutdown screens.
+
+1. Extract the ZIP and back up the radio storage. Copy `SQBando` or `SQField` from the extracted `THEMES` folder into `/THEMES/`. Both themes can be installed together.
+2. For a clear background behind widgets, copy the five PNGs from that pack’s `OPTIONAL/Clean/` folder into the corresponding theme directory. To restore the titles, copy the original backgrounds back from the ZIP.
+3. For optional power artwork, back up the existing files in `/IMAGES/` and copy `splash.png` and `shutdown.png` from one pack’s `OPTIONAL/<width>x<height>/IMAGES/` directory. These files apply to the whole radio.
+4. Eject and restart. Open **Radio Settings → Themes**, long-press **SQ WebFPV Bando** or **SQ WebFPV Field**, then choose **Set Active**.
+
+The interface previews are illustrations. Both ZIPs passed the EdgeTX theme file validator. Physical radio testing is still pending.
 
 ## SQ Christmas Jumper
 
