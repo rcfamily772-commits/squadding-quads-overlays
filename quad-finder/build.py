@@ -6,15 +6,15 @@ ROOT = Path(__file__).resolve().parent
 COLOUR = "320x240, 480x272, 480x320, 320x480 and 800x480"
 MONO = "128x64 (Boxer, Pocket) and 212x64"
 editions = [
-    ("Colour", "SQFind.lua", "SQ Quad Finder", COLOUR, "0.2.1"),
-    ("Mono", "SQMono.lua", "SQ Finder Mono", MONO, "0.2.1"),
-    ("Angry Karen Colour", "SQKaren.lua", "SQ Angry Karen", COLOUR, "0.2.2"),
-    ("Angry Karen Mono", "SQKMono.lua", "SQ Karen Mono", MONO, "0.2.2"),
+    ("Colour", "SQFind.lua", "SQ Quad Finder", COLOUR, "1.5"),
+    ("Mono", "SQMono.lua", "SQ Finder Mono", MONO, "1.5"),
+    ("Angry Karen Colour", "SQKaren.lua", "SQ Angry Karen", COLOUR, "1.5"),
+    ("Angry Karen Mono", "SQKMono.lua", "SQ Karen Mono", MONO, "1.5"),
 ]
 
 def build():
     guide = (ROOT / "README.md").read_text(encoding="utf8").split("## Walking a search")[1].split("## What changed")[0]
-    guide = guide.replace("**", "").replace(chr(96), "")
+    guide = guide.replace("**", "").replace(chr(96), "").replace("### ", "")
     shared = None
     for edition, filename, tool, displays, version in editions:
         path = "SCRIPTS/TOOLS/" + filename
@@ -29,10 +29,10 @@ def build():
         extra = """
 ANGRY KAREN
 Keep your standard finder installed if you like. Select the Karen tool in SYS.
-The jokes change with signal status and rotate every five seconds while it holds.
+The jokes change with signal status. GPS turns get their own Karen prompts.
 Read the status and dBm for guidance. Karen's chase is fictional. Walk carefully.
 """ if karen else ""
-        notes = f"""SQUADDING QUADS  /  QUAD FINDER  /  {edition} v{version} beta
+        notes = f"""SQUADDING QUADS  /  QUAD FINDER  /  {edition} v{version}
 {displays}
 https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/{'?edition=karen' if karen else ''}
 {extra}
@@ -42,7 +42,8 @@ INSTALL
    Reopen the tool and check for v{version} on the Info screen.
 2. Target EdgeTX 2.11+ with Lua and ExpressLRS telemetry.
    With props removed and the receiver powered, open Model > Telemetry.
-   Discover sensors and stop discovery once TRSS, 1RSS or 2RSS appears.
+   Discover sensors and check for TRSS, 1RSS or 2RSS. If you have quad GPS,
+   check for GPS and Sats as well. Stop discovery before opening the tool.
 3. Disarm before launching SYS > Tools > {tool}.
    Turn the wheel or use +/- to highlight a command. Press Enter to confirm.
    Press RTN or Exit to go back. Colour touchscreens also support taps.

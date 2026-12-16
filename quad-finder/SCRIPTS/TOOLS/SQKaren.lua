@@ -1,6 +1,6 @@
 local toolName = "TNS|SQ Angry Karen|TNE"
--- Squadding Quads / Quad Finder / Angry Karen 0.2.2 beta. Colour EdgeTX Tools script.
--- Disarm before starting. A signal comparison, never a bearing or a distance.
+-- Squadding Quads / Quad Finder / Angry Karen 1.5. Colour EdgeTX Tools script.
+-- Disarm before starting. RF trend or walking-relative dual GPS.
 -- Independent implementation. Concept credit: Kraken Finder by KrakenFPVRC.
 -- No writes, MSP commands, extra files or background scripts.
 -- Touch a button, or select with the wheel/+/- and press ENTER. EXIT goes back.
@@ -34,9 +34,29 @@ local function clock(t)
   return string.format("%02d:%02d",floor(sec/60),sec%60)
 end
 
--- A surveyed spot and peak are useful across a brief outage, but not
--- across a source change or a known change in uplink transmitter power.
+-- A quad's home point and Hdg are NOT the pilot's current position/course.
+-- Only a second, independent GPS on the radio can enable turn directions.
+local sectors={"AHEAD","FWD R","RIGHT","BACK R","BEHIND","BACK L","LEFT","FWD L"}
+local function valid(p,n)
+  return type(n)=="number" and n>=6 and n<=100 and type(p)=="table" and
+    type(p.lat)=="number" and type(p.lon)=="number" and
+    abs(p.lat)<=90 and abs(p.lon)<=180 and (p.lat~=0 or p.lon~=0)
+end
+local function offset(a,b)
+  -- Local tangent plane, metres. Subtract first on radios using float32.
+  local lon=b.lon-a.lon
+  if lon>180 then lon=lon-360 elseif lon< -180 then lon=lon+360 end
+  local x=lon*111195.0*math.cos((a.lat+b.lat)*0.00872664626)
+  local y=(b.lat-a.lat)*111195.0
+  return x,y,math.sqrt(x*x+y*y)
+end
+local function resetWalk()
+  s.track,s.goal,s.range,s.sector,s.angle,s.near=nil,nil,nil,nil,nil,nil
+end
+-- Preserve the mark and peak across brief outages, never the previous arrow.
 local function clearWindow()
+  resetWalk()
+  s.vote,s.rf=0,0
   s.raw1, s.raw2, s.avg, s.level, s.delta = nil,nil,nil,nil,nil
   s.trend, s.count, s.head, s.trace = 0,0,0,{}
 end
@@ -93,30 +113,121 @@ local function readLink(now)
   end
   return b,"2RSS"
 end
+local function walk(now,tx,quad)
+  -- Ten roughly one-second snapshots. A frozen fix cannot renew a heading.
+  local t=s.track
+  if not t then t={} s.track=t end
+  local prev=t[1]
+  if prev then
+    local _,_,jump=offset(prev,tx)
+    if jump>5 or now-prev.time>180 then resetWalk() return end
+  end
+  if not prev or now-prev.time>=100 then
+    for i=10,2,-1 do t[i]=t[i-1] end
+    t[1]={lat=tx.lat,lon=tx.lon,time=now}
+  end
+  -- Do not direct a search to an isolated jump in the model position.
+  if s.goal then
+    local _,_,jump=offset(s.goal,quad)
+    if jump>12 then resetWalk() return end
+  end
+  s.goal=quad
+  local east,north,distance=offset(tx,quad)
+  if distance>50000 then resetWalk() return end
+  s.range=floor(distance+.5)
+  s.near=distance<10 or (s.near and distance<13)
+  local last=s.sector
+  s.sector,s.angle=nil,nil
+  if s.near then return end
+  -- Use the shortest recent baseline >=6 m with a plausible walking speed.
+  -- Check its direction against the last ~2 seconds to reject stops/turns.
+  local recentX,recentY,recent
+  -- Fit the course through the intermediate positions too. Include the
+  -- current radio as (0,0) at age zero, avoiding large absolute float values.
+  local n,sum,sx,sy,ex,ny=1,0,0,0,0,0
+  for i=1,#t do
+    local age=now-t[i].time
+    if age>=60 and age<=1000 then
+      local x,y,d=offset(t[i],tx)
+      n,sum=n+1,sum+age
+      sx,sy=sx+x,sy+y
+      ex,ny=ex+age*x,ny+age*y
+      if not recent and age>=200 then
+        recentX,recentY,recent=x,y,d
+        if d<1.1 then return end
+      end
+      if d>=6 and age>=300 then
+        if d>age*.032 or (x*recentX+y*recentY)<.8*d*recent then return end
+        x,y=ex-sx*sum/n,ny-sy*sum/n
+        if x*recentX+y*recentY<=0 then return end
+        -- Signed angle from the walking line to the target, clockwise positive.
+        local a=math.atan(y*east-x*north,x*east+y*north)
+        local u=a*(4/math.pi)
+        local k=floor(u+.5)%8
+        if last and abs((u-last+4)%8-4)<.60 then k=last end
+        s.sector,s.angle=k,a
+        return
+      end
+    end
+  end
+end
 local function gps(now)
-  if not sensors.GPS or not sensors.Sats or now-s.lastGPS < 40 or getRSSI() <= 0 then return end
-  s.lastGPS = now
-  if sensors.TQly then
-    local q = fresh("TQly")
-    if type(q)~="number" or q<=0 then return end
+  if not sensors.GPS or not sensors.Sats then return end
+  local p,pc,pf=getSourceValue(sensors.GPS)
+  local n,nc,nf=getSourceValue(sensors.Sats)
+  if not pc or not nc or (nf and (type(n)~="number" or n<6 or n>100)) then
+    resetWalk()
+    return
   end
-  local p, n = fresh("GPS"), fresh("Sats")
-  if type(n)~="number" or n<6 or n>100 or type(p)~="table" then return end
-  local a,b = p.lat,p.lon
-  if type(a)=="number" and type(b)=="number" and abs(a)<=90 and abs(b)<=180
-    and (a~=0 or b~=0) then
-    s.lat,s.lon = string.format("%.5f",a),string.format("%.5f",b)
-    s.when = now
+  if s.when and now-s.when>=150 then resetWalk() end
+  if not pf or not nf then return end
+  if not valid(p,n) then resetWalk() return end
+  if now-s.lastGPS<40 then return end
+  s.lastGPS=now
+  s.lat,s.lon=string.format("%.5f",p.lat),string.format("%.5f",p.lon)
+  s.when=now
+  if not getTxGPS then resetWalk() return end
+  local tx=getTxGPS()
+  if type(tx)~="table" or tx.fix~=true or not valid(tx,tx.numsat)
+    or (type(tx.hdop)=="number" and tx.hdop>250) then
+    resetWalk()
+    return
   end
+  walk(now,tx,p)
 end
 local function past(k)
   return s.trace[(s.head-1-k)%N+1]
+end
+-- Confirm a short, clear trend or slower progress across six one-second
+-- averages. The latter fits a line to the averages and checks both ends.
+local function confirmRF(d)
+  local sign=s.trend
+  local recent=past(0)-past(5)
+  local travel=0
+  for k=0,14 do travel=travel+abs(past(k)-past(k+1)) end
+  if sign*recent<-.7 or abs(d)*1.7+1<travel then sign=0 end
+  if s.count>=30 and abs(d)>1 then
+    local gain,old,new,first,prev=0,0,0,0,0
+    for j=0,5 do
+      local k=j*5
+      local v=(past(k)+past(k+1)+past(k+2)+past(k+3)+past(k+4))*.2
+      gain=gain+(5-2*j)*v
+      if j==0 then first=v elseif j==2 then new=first-v
+      elseif j==3 then prev=v elseif j==5 then old=prev-v end
+    end
+    -- Slope times 5 s is gain/7. Require agreement with the latest window.
+    local dir=gain>0 and 1 or -1
+    if dir*d>1 and abs(gain)>=25 and min(dir*new,dir*old)>.5
+      and travel<abs(gain)*.30+1 and dir*recent>=-1.2 then sign=dir end
+  end
+  if sign==0 or s.vote*sign<=0 then s.vote,s.rf=0,0 end
+  s.vote=sign*min(3,abs(s.vote)+1)
+  if abs(s.vote)==3 then s.rf=sign end
 end
 local function sample(now)
   if now-s.tick < STEP then return end
   local age = s.last and now-s.last
   if s.retry and now<s.retry and age<GAP then return end
-  gps(now)
   local v,src = readLink(now)
   -- EdgeTX can drop isFresh between ELRS handset reports (typically 240 ms).
   -- Retry the same slot. Never feed old dBm into the filter or renew s.last.
@@ -150,6 +261,7 @@ local function sample(now)
     clearWindow()
   end
   s.source,s.power,s.last=src,power,now
+  gps(now)
   local b,c=s.raw1,s.raw2
   s.raw1,s.raw2=v,b
   s.reason="SAMPLING"
@@ -168,6 +280,7 @@ local function sample(now)
     if d>=4 then s.trend=1
     elseif d<=-4 then s.trend=-1
     elseif (s.trend==1 and d<2) or (s.trend==-1 and d>-2) then s.trend=0 end
+    confirmRF(d)
   end
   if not s.muted and s.mode=="scan" and now>=s.nextTone and playTone then
     local k = min(1,max(0,(s.avg+110)/65))
@@ -179,16 +292,58 @@ end
 local function status(now)
   if not s.level then return s.reason end
   if s.resetUntil and now<s.resetUntil then return "NEW BASE" end
-  if s.trend<0 then return "COLDER" end
+  if s.range then return s.near and "NEAR" or (s.sector and sectors[s.sector+1] or "WALK") end
+  if s.rf<0 then return "COLDER" end
   if s.level>=-55 then return "STRONG" end
-  if s.trend>0 then return "WARMER" end
+  if s.rf>0 then return "WARMER" end
   if not s.delta then return "SAMPLING" end
   if s.level<=-92 then return "WEAK" end
   return "STEADY"
 end
+-- Sector 0 is straight up. Hardware-independent pixels for small displays.
+local function pointer(x,y,r,k,c)
+  local sx=k>=5 and -1 or 1
+  local sy=(k>=3 and k<=5) and -1 or 1
+  local bar=lcd.drawFilledRectangle
+  local a=max(1,floor(r*.24))
+  if k%2==0 then
+    if k%4==0 then
+      for i=0,r do bar(x-i,y+sy*(i-r),2*i+1,1,c) end
+      bar(x-a,sy==1 and y+1 or y-r,2*a+1,r,c)
+    else
+      for i=0,r do bar(x+sx*(r-i),y-i,1,2*i+1,c) end
+      bar(sx==1 and x-r or x+1,y-a,r,2*a+1,c)
+    end
+  else
+    -- Diagonal triangle with a stepped shaft. Use disjoint runs on mono LCDs.
+    local tip=floor(.86*r+.5)
+    for i=-tip,tip do
+      local lo,hi=max(-tip,i-a),min(tip,i+a)
+      if hi< -i-1 then
+        bar(x+(sx==1 and lo or -hi),y-sy*i,hi-lo+1,1,c)
+        lo=-i
+      else lo=min(lo,-i) end
+      bar(x+(sx==1 and lo or -tip),y-sy*i,tip-lo+1,1,c)
+    end
+  end
+end
+local function guide(now)
+  if not s.level or (s.resetUntil and now<s.resetUntil) then return end
+  if s.range then
+    return s.sector,"GPS",s.range.."m"
+  end
+  if s.rf>0 then return 0,"RF AHEAD" end
+  if s.rf<0 then return 4,"RF BACK" end
+  return nil,"RF SCAN"
+end
 -- End of shared telemetry
 -- Keep technical messages plain. The short form covers small or wide-font radios.
 local warnings={
+  WALK={"Walk 6m+. Act natural!",amber},NEAR={"Look! Beat Karen to it!",amber},
+  AHEAD={"Straight on! Beat Karen!",mint},BEHIND={"U-turn! Karen's gaining!",ice},
+  ["FWD R"]={"Bear right. Lose Karen!",mint},["FWD L"]={"Bear left. Lose Karen!",mint},
+  LEFT={"Left! She's on your tail!",ice},RIGHT={"Right! She's gaining!",ice},
+  ["BACK R"]={"Back right! Beat Karen!",ice},["BACK L"]={"Back left! Beat Karen!",ice},
   ["NO SENSOR"]={"Discover sensors",amber},
   ["UPDATE EDGETX"]={"Needs getSourceValue",amber},
   ["LINK LOST"]={"Back to last good spot",red},
@@ -279,6 +434,48 @@ local function header(now)
   label(W*.55,0,W*.21,top,s.source or "----",small,not s.level and grey or (s.source=="TRSS" and mint or amber),1)
   label(W*.76,0,W*.24-pad,top,clock((s.finish or now)-s.start),small,ink,2)
 end
+-- Native colour screens can rotate the pointer to the actual GPS angle.
+-- Three filled triangles form a head and a rectangular shaft.
+local function compass(x,y,r,angle,c)
+  local draw=lcd.drawFilledTriangle
+  local u,v=math.sin(angle)*r,-math.cos(angle)*r
+  local function point(along,across)
+    return floor(x+u*along-v*across+.5),floor(y+v*along+u*across+.5)
+  end
+  local a,b=point(1,0)
+  local g,h=point(0,.92)
+  local i,j=point(0,-.92)
+  draw(a,b,g,h,i,j,c)
+  local p,q=point(.1,-.24)
+  local m,n=point(.1,.24)
+  local o,z=point(-.94,.24)
+  local w,t=point(-.94,-.24)
+  draw(p,q,m,n,o,z,c)
+  draw(p,q,o,z,w,t,c)
+end
+local function indicator(now,col)
+  local k,tag,dist=guide(now)
+  if not tag then return pad end
+  local r=floor(area*.13)
+  local x,y=pad+r,floor(top+area*.645)
+  local topY=floor(top+area*.50)
+  local block=2*(y-topY)
+  local textX=x+r+6
+  local w=max(compact and 74 or 88,floor((W-2*pad)*.21))
+  if k then
+    if dist and lcd.drawFilledTriangle then compass(x,y,r,s.angle,col)
+    else pointer(x,y,r,k,col) end
+  else
+    textX=pad+r
+  end
+  if dist then
+    label(textX,topY,w,block/2,"GPS",small,ice,1)
+    label(textX,y,w,block/2,dist,middle,ink,1)
+  else
+    label(textX,topY,w,block,tag,small,k and col or grey,1)
+  end
+  return x+r+6+w+pad
+end
 local function scan(now)
   local status,hint,col = cue(now)
   local numbers = s.level and (s.level.." dBm") or "-- dBm"
@@ -295,9 +492,10 @@ local function scan(now)
   local delta=s.delta and (signed(s.delta).." dB") or ""
   label(pad+width*.77,center,width*.23,area*.17,large and (s.muted and "MUTED" or "SOUND ON") or delta,small,col,2)
   local base = floor(top+area*.79)
-  local slot = width/N
+  local leftEdge=indicator(now,col)
+  local slot = (W-pad-leftEdge)/N
   for i=1,N do
-    local x=pad+(N-i)*slot
+    local x=leftEdge+(N-i)*slot
     local v=i<=s.count and past(i-1)
     local h=v and floor(3+area*.23*min(1,max(0,(v+115)/75))) or 2
     rect(x,base-h,max(2,slot-2),h,v and col or line)
@@ -325,8 +523,8 @@ local function detail(now)
     row(1,src,amber)
     row(2,s.lat and ("Last GPS / "..clock(now-s.when).." ago") or "No GPS this session",grey,small)
     row(3,s.lat and (s.lat..", "..s.lon) or "GPS optional / 6+ sats",ink,middle)
-    row(4,"v0.2.2  /  Gaps "..s.gaps.."  /  Lost "..s.losses,grey,small)
-    row(5,"Signal only. Keep disarmed.",ink,small)
+    row(4,"v1.5  /  Gaps "..s.gaps.."  /  Lost "..s.losses,grey,small)
+    row(5,s.range and "GPS / Relative to your walk" or "RF / Follow a rising signal",ink,small)
   elseif s.mode=="ask" then
     row(2,"Quad in sight?",amber,DBLSIZE)
     row(3,"Beat Karen to it?")

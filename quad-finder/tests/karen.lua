@@ -98,7 +98,7 @@ local function replay(w,h)
   before=tones
   step() expect("LINK LOST","-- dBm")
   if mono then step(1) step(1) step(3) else step(4,.625) end
-  expect("v0.2.2","Gaps 1","Lost 1","-89.98765","-178.12345")
+  expect("v1.5","Gaps 1","Lost 1","-89.98765","-178.12345")
   check(tones==before,"tone during loss")
   step(5) expect("LINK LOST")
   stream=99

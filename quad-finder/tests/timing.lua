@@ -100,8 +100,8 @@ local function outages()
   step(20) check("SAMPLING","No mark")
 end
 for _,variant in ipairs({
-  {colour="SQFind",mono="SQMono",version="v0.2.1"},
-  {colour="SQKaren",mono="SQKMono",version="v0.2.2"}
+  {colour="SQFind",mono="SQMono",version="v1.5"},
+  {colour="SQKaren",mono="SQKMono",version="v1.5"}
 }) do
   edition=variant
   for _,size in ipairs({{480,320},{128,64}}) do
