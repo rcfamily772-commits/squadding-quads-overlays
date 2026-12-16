@@ -1,35 +1,45 @@
-"""Check that both standalone scripts share the same signal logic and build the SD card ZIPs."""
+"""Check that all standalone scripts share the same signal logic and build the SD card ZIPs."""
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.2.1"
+COLOUR = "320x240, 480x272, 480x320, 320x480 and 800x480"
+MONO = "128x64 (Boxer, Pocket) and 212x64"
 editions = [
-    ("Colour", "SQFind.lua", "SQ Quad Finder", "320x240, 480x272, 480x320, 320x480 and 800x480"),
-    ("Mono", "SQMono.lua", "SQ Finder Mono", "128x64 (Boxer, Pocket) and 212x64"),
+    ("Colour", "SQFind.lua", "SQ Quad Finder", COLOUR, "0.2.1"),
+    ("Mono", "SQMono.lua", "SQ Finder Mono", MONO, "0.2.1"),
+    ("Angry Karen Colour", "SQKaren.lua", "SQ Angry Karen", COLOUR, "0.2.2"),
+    ("Angry Karen Mono", "SQKMono.lua", "SQ Karen Mono", MONO, "0.2.2"),
 ]
 
 def build():
     guide = (ROOT / "README.md").read_text(encoding="utf8").split("## Walking a search")[1].split("## What changed")[0]
     guide = guide.replace("**", "").replace(chr(96), "")
     shared = None
-    for edition, filename, tool, displays in editions:
+    for edition, filename, tool, displays, version in editions:
         path = "SCRIPTS/TOOLS/" + filename
         source = (ROOT / path).read_bytes()
         code = source.decode("utf8")
-        assert VERSION in code and f"TNS|{tool}|TNE" in code
+        assert "v" + version in code and f"TNS|{tool}|TNE" in code
         engine = code[code.index("local STEP"):code.index("-- End of shared telemetry")]
         if shared is not None and engine != shared:
-            raise ValueError("Colour and mono signal code has diverged")
+            raise ValueError(f"Telemetry code has diverged in {filename}")
         shared = engine
-        notes = f"""SQUADDING QUADS  /  QUAD FINDER  /  {edition} v{VERSION} beta
+        karen = edition.startswith("Angry Karen")
+        extra = """
+ANGRY KAREN
+Keep your standard finder installed if you like. Select the Karen tool in SYS.
+The jokes change with signal status and rotate every five seconds while it holds.
+Read the status and dBm for guidance. Karen's chase is fictional. Walk carefully.
+""" if karen else ""
+        notes = f"""SQUADDING QUADS  /  QUAD FINDER  /  {edition} v{version} beta
 {displays}
-https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/
-
+https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/{'?edition=karen' if karen else ''}
+{extra}
 INSTALL
 1. Copy {filename} into /SCRIPTS/TOOLS/ on your radio SD card.
    Replace any previous copy of {filename}. Leave other scripts in place.
-   Reopen the tool and check for v{VERSION} on the Info screen.
+   Reopen the tool and check for v{version} on the Info screen.
 2. Target EdgeTX 2.11+ with Lua and ExpressLRS telemetry.
    With props removed and the receiver powered, open Model > Telemetry.
    Discover sensors and stop discovery once TRSS, 1RSS or 2RSS appears.
@@ -45,7 +55,7 @@ WALKING A SEARCH{guide}
 Concept credit to KrakenFPVRC for Kraken Finder.
 Software replay tested. Physical radio and field tests pending.
 """
-        destination = ROOT / f"SQ-Quad-Finder-{edition}-v{VERSION}.zip"
+        destination = ROOT / f"SQ-Quad-Finder-{edition.replace(' ', '-')}-v{version}.zip"
         with ZipFile(destination, "w") as archive:
             for name, data in [(path,source),("QUICK-START.txt",notes.encode("utf8"))]:
                 entry = ZipInfo(name,(2026,12,16,0,0,0))

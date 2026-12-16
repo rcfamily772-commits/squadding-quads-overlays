@@ -4,7 +4,7 @@ EVT_VIRTUAL_INC,EVT_VIRTUAL_DEC,EVT_TOUCH_TAP=6,7,4
 SMLSIZE,MIDSIZE,DBLSIZE,XXLSIZE=1,2,3,4
 CENTER,RIGHT,INVERS=8,16,32
 local now,offset,inputs,late,display,stream,tones,tool
-local runs=0
+local runs,edition=0,nil
 function getTime() return now end
 function getRSSI() return stream end
 function getFieldInfo(id) if inputs[id] then return {id=id} end end
@@ -22,7 +22,7 @@ lcd={clear=function() display={} end,
 
 local function boot(values,phase)
   now,inputs,offset,late,stream,tones=0,values,phase,{},99,0
-  tool=dofile("SCRIPTS/TOOLS/"..(LCD_H==64 and "SQMono" or "SQFind")..".lua")
+  tool=dofile("SCRIPTS/TOOLS/"..(LCD_H==64 and edition.mono or edition.colour)..".lua")
   tool.init()
 end
 local function step(dt,k)
@@ -35,7 +35,7 @@ end
 local function info(gaps,lost)
   step(0,1) step(0,1) step(0,3)
   if LCD_H==64 then check("Gaps "..gaps.." / Lost "..lost)
-  else check("v0.2.1  /  Gaps "..gaps.."  /  Lost "..lost) end
+  else check(edition.version.."  /  Gaps "..gaps.."  /  Lost "..lost) end
   step(0,5)
 end
 local function sweep(dbm,dt,phase)
@@ -99,13 +99,19 @@ local function outages()
   inputs.TPWR=100
   step(20) check("SAMPLING","No mark")
 end
-for _,size in ipairs({{480,320},{128,64}}) do
-  LCD_W,LCD_H=size[1],size[2]
-  for _,dbm in ipairs({-16,-98}) do
-    for _,dt in ipairs({{5},{10},{20},{3,5,7,8,2,9,4,6}}) do
-      for phase=0,23 do sweep(dbm,dt,phase) end
+for _,variant in ipairs({
+  {colour="SQFind",mono="SQMono",version="v0.2.1"},
+  {colour="SQKaren",mono="SQKMono",version="v0.2.2"}
+}) do
+  edition=variant
+  for _,size in ipairs({{480,320},{128,64}}) do
+    LCD_W,LCD_H=size[1],size[2]
+    for _,dbm in ipairs({-16,-98}) do
+      for _,dt in ipairs({{5},{10},{20},{3,5,7,8,2,9,4,6}}) do
+        for phase=0,23 do sweep(dbm,dt,phase) end
+      end
     end
+    outages()
   end
-  outages()
 end
 print(runs.." timing replays passed, plus expiry, loss, recovery and fallback checks")

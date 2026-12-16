@@ -1,4 +1,4 @@
-# SQ Quad Finder · v0.2.1 beta
+# SQ Quad Finder · Standard v0.2.1 and Angry Karen v0.2.2
 
 **A free, read-only search tool for colour and monochrome EdgeTX radios with ExpressLRS telemetry.** Disarm before opening it. Use it on foot to compare signal strength while searching for a downed model.
 
@@ -6,12 +6,16 @@
 
 ## Choose an edition
 
-Both standalone scripts detect the screen dimensions. Install one file. No other scripts, images or sounds are required.
+[Try Angry Karen on a T22 DUO](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/?edition=karen&radio=t22duo) · [Try Angry Karen on a Pocket](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/?edition=karen&radio=pocket)
+
+Pick **Standard** for the original prompts or **Angry Karen** to race her to the quad. Your radio detects its own screen size. Each edition runs from one Lua file. Keep the original filenames and you can install both side by side. No extra images or sound packs are needed.
 
 | Edition | ZIP with guide | Lua only | Tool name |
 | --- | --- | --- | --- |
-| Colour | [Colour ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Colour-v0.2.1.zip) | [SQFind.lua](SCRIPTS/TOOLS/SQFind.lua) | SQ Quad Finder |
-| Monochrome | [Mono ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Mono-v0.2.1.zip) | [SQMono.lua](SCRIPTS/TOOLS/SQMono.lua) | SQ Finder Mono |
+| Standard colour | [Colour ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Colour-v0.2.1.zip) | [SQFind.lua](SCRIPTS/TOOLS/SQFind.lua) | SQ Quad Finder |
+| Standard mono | [Mono ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Mono-v0.2.1.zip) | [SQMono.lua](SCRIPTS/TOOLS/SQMono.lua) | SQ Finder Mono |
+| Angry Karen colour | [Karen colour ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Angry-Karen-Colour-v0.2.2.zip) | [SQKaren.lua](SCRIPTS/TOOLS/SQKaren.lua) | SQ Angry Karen |
+| Angry Karen mono | [Karen mono ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Angry-Karen-Mono-v0.2.2.zip) | [SQKMono.lua](SCRIPTS/TOOLS/SQKMono.lua) | SQ Karen Mono |
 
 | Screen | Radio examples |
 | --- | --- |
@@ -27,9 +31,9 @@ The presets follow the [EdgeTX display target list](https://github.com/EdgeTX/ed
 
 ## Quick start
 
-1. Unzip the edition matching your radio. Copy the Lua file into `/SCRIPTS/TOOLS/` on the radio SD card. If updating, replace the matching file and reopen the tool. Check **Info** for v0.2.1.
+1. Unzip the edition matching your radio. Copy the Lua file into `/SCRIPTS/TOOLS/` on the radio SD card. If updating, replace the matching file and reopen the tool. Check **Info** for v0.2.1 (Standard) or v0.2.2 (Angry Karen).
 2. Remove the props for a bench test. Use the correct model, powered receiver and telemetry. Under **Model → Telemetry**, discover sensors and look for **TRSS**, **1RSS** or **2RSS**. Keep the standard names. Stop discovery before opening the tool.
-3. On EdgeTX with Lua (target 2.11+), open **SYS → Tools** and choose **SQ Quad Finder** for colour or **SQ Finder Mono** for monochrome. Sampling starts immediately. Turn the wheel or use + and − to highlight a command. Press Enter to select it. Touch works on compatible colour screens. Exit goes back or closes the tool. One-time tools may suspend other Lua scripts.
+3. On EdgeTX with Lua (target 2.11+), open **SYS → Tools** and choose the tool name in the table above. Sampling starts immediately. Turn the wheel or use + and − to highlight a command. Press Enter to select it. Touch works on compatible colour screens. Exit goes back or closes the tool. One-time tools may suspend other Lua scripts.
 4. Test beside a visible, stationary quad before relying on it outside. Confirm that the source and dBm change when you move. Keep the model disarmed and monitor the battery and VTX temperature. The tool sends no flight controller, VTX or transmitter power commands.
 5. With the props still removed, disconnect receiver power during the test. The finder should stop beeping and blank the current reading after the radio detects the loss. Confirm a new trend builds when power and telemetry return.
 
@@ -57,6 +61,13 @@ While waiting for a fresh report, the display briefly holds its last reading. Th
 **Info** shows the source and most recent eligible GPS reading seen while the tool was open. It needs fresh `GPS` and `Sats` data with at least six satellites. The age is time since observation. Satellite count cannot guarantee a good position. Check the coordinates before exiting. If power was lost before opening the tool, use DVR footage, previously saved telemetry or a separate buzzer.
 
 Signal strength cannot provide a compass bearing, exact distance or guaranteed location. A thrown battery or dead receiver stops live tracking. Terrain, antenna orientation, reflections and changing output power can mislead the search.
+
+## What changed in Angry Karen v0.2.2
+
+- The signal, trend, beeps, GPS, loss detection and controls match Standard v0.2.1. The build checks that the four scripts share the same telemetry code.
+- The prompts change with the signal. Stay on a search status for five seconds and Karen gets another line. **Warmer** starts with “You're closer. So is Karen!” on larger displays. Small screens use shorter lines. Signal warnings and setup instructions stay plain.
+- Only the pilot can confirm **Found**. Karen’s race is a joke. Keep the quad disarmed, watch your footing and use the readings for guidance.
+- Switch editions on the [same download page](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/?edition=karen). The radio selector controls the preview and ZIP. Copy the URL to share your combination.
 
 ## What changed in v0.2.1
 
@@ -92,7 +103,7 @@ TRSS measures the telemetry downlink at the transmitter. The 1RSS and 2RSS fallb
 
 ## Verification and limits
 
-Run `lua tests/replay.lua`, `lua tests/mono.lua` and `lua tests/timing.lua` from this directory using Lua 5.3 or 5.4. Run `python3 build.py` to check the shared signal code and package the two standalone scripts. The test mocks the EdgeTX APIs and checks the screen text, bounds, loss and reacquisition, isolated spikes, positive and negative RSSI, power and antenna changes, GPS, keys, touch and mute. Display presets are 320×240, 480×272, 480×320, 320×480, 800×480, 128×64 and 212×64. The timing test uses 384 twelve-second simulations with 24 phase offsets, four display update patterns and signals of −16 and −98 dBm. It also checks prolonged gaps, immediate loss indications, reacquisition and antenna fallback. Software replays and tests of the web demo with Fengari and simulated controls passed. Physical radio, thermal and outdoor range tests are pending.
+Run `lua tests/replay.lua`, `lua tests/mono.lua`, `lua tests/karen.lua` and `lua tests/timing.lua` from this directory using Lua 5.3 or 5.4. Run `python3 build.py` to check the shared signal code and package the four standalone scripts. The test mocks the EdgeTX APIs and checks the screen text, bounds, loss and reacquisition, isolated spikes, positive and negative RSSI, power and antenna changes, GPS, keys, touch and mute. Display presets are 320×240, 480×272, 480×320, 320×480, 800×480, 128×64 and 212×64. The timing test uses 384 twelve-second simulations per edition with 24 phase offsets, four display update patterns and signals of −16 and −98 dBm. It also checks prolonged gaps, immediate loss indications, reacquisition and antenna fallback. The Karen layout test checks text bounds, overlaps, cue changes, buttons, GPS and loss handling. The standard version passed an initial radio test. Angry Karen has only been tested in software. Screen fonts and field performance need confirmation on hardware.
 
 The web page runs the same download with the existing [Fengari runtime](../pack-lottery/test-bench/vendor/LICENSE.txt) and a local [adapter](demo.lua). It simulates telemetry and approximates radio fonts. Presets are snapshots. **Play walk** advances time. The browser starts muted. The radio starts with tones enabled. The site uses a Latin subset of Barlow Condensed ExtraBold Italic under the [SIL Open Font License](OFL.txt).
 

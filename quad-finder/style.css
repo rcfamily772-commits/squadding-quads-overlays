@@ -180,3 +180,29 @@ footer a{color:var(--gold)}
 .faq th{color:var(--gold)}.faq td:first-child{white-space:nowrap;padding-right:15px}
 @media(max-width:850px){.picker{max-width:none}.split{gap:33px}}
 @media(max-width:540px){.picker{margin-top:19px}.picker select{padding:10px 12px}.picker~.actions{margin:12px 0}.versions>div{padding:12px}.versions small{font-size:12px}.versions b{font-size:16px}#format{font-size:11px}.faq table{font-size:13px}.faq td:first-child{padding-right:8px}}
+
+/* Edition switch and the artwork from the SQ Angry Karen radio theme. */
+.flavours{display:grid;grid-template-columns:1fr 1.15fr;gap:5px;width:min(100%,400px);padding:4px;margin:0 0 17px;background:#090f11;border:1px solid #3e4b49;border-radius:10px}
+.flavours button{display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:740;min-height:45px;border:1px solid transparent;border-radius:6px;color:#d1ddda;line-height:1.1}
+.flavours button:hover{background:#232d2b}
+.flavours button[aria-pressed=true]{background:#373120;color:var(--gold);border-color:#e3ab55}
+#angry span{width:30px;height:30px;border-radius:50%;background:#2e1b2d url("../edgetx-theme-studio/assets/angry-karen.webp") 94% 29% / 206% auto no-repeat}
+#angry[aria-pressed=true]{background:#4e2028;border-color:#ff8369;color:#ffe1c3}
+#standard{scroll-margin-top:90px}
+.karen-poster{display:none}
+body.karen .hero{background:radial-gradient(ellipse at 85% 26%,#492137,transparent 63%),linear-gradient(125deg,#1f131e,#160f1c)}
+body.karen .hero:after{background:linear-gradient(90deg,#1f121bf0,transparent 80%)}
+body.karen .lead,body.karen .trail{display:none}
+body.karen .karen-poster{display:flex;align-items:center;position:relative;width:min(100%,485px);aspect-ratio:3/1;border:1px solid #853f42;border-radius:10px;overflow:hidden;background:#1d101f url("../edgetx-theme-studio/assets/angry-karen.webp") right 28% / auto 135% no-repeat;container-type:inline-size}
+.karen-poster p{font:var(--face);font-size:clamp(19px,6.9cqw,34px);text-transform:uppercase;line-height:1.03;color:#fff2df;padding-left:5%;text-shadow:0 2px 5px #1c0e1f}
+.karen-poster em{color:#ffb956}
+body.karen .download{background:#ff9871;color:#210f17}
+body.karen .download:hover{background:#ffb99e}
+body.karen #release,body.karen #format,.versions .karen-title{color:#ff9b7c}
+.versions h3{font-size:18px;margin:8px 0 0;display:flex;align-items:baseline;gap:12px}
+.versions h3 small{font:500 12px var(--mono)}
+.versions #kcolour.chosen,.versions #kmono.chosen{border-color:#ff926e;background:#291822}
+#kcolour.chosen .zip,#kmono.chosen .zip{background:#ff9977;color:#230e16}
+@media(max-width:850px){.flavours,body.karen .karen-poster{width:100%}}
+@media(max-width:540px){.flavours{margin-bottom:14px}.flavours button{min-height:40px;font-size:14px;gap:6px}.picker{margin-top:14px}}
+@media(max-width:355px){.flavours button{font-size:13px}#angry span{width:24px;height:24px}}

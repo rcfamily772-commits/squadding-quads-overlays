@@ -27,7 +27,7 @@ const glyphs={
   0:'3e5149453e',1:'00427f4000',2:'4261514946',3:'2141454b31',4:'1814127f10',
   5:'2745454539',6:'3e49494932',7:'0109710503',8:'3649494936',9:'264949493e',
   ' ':'0000000000','-':'0808080808','+':'08083e0808',':':'0036360000','?':'0201510906',
-  '.':'0060600000',',':'0040300000','/':'2010080402'
+  '!':'00005f0000',"'":'0005030000','.':'0060600000',',':'0040300000','/':'2010080402'
 };
 for (const k in glyphs) glyphs[k]=glyphs[k].match(/../g).map(v=>parseInt(v,16));
 const paper='#b8caa5', dark='#152321';
@@ -50,7 +50,8 @@ function monoText(x,y,str,flags) {
     x+=step;
   }
 }
-let mono=false, W=480, H=272;
+let mono=false, W=480, H=272, karen=false;
+const cards=['colour','mono','kcolour','kmono'];
 function chooseRadio(){
   const opt=$('size').selectedOptions[0];
   [W,H]=opt.dataset.screen.split('x').map(Number);
@@ -58,10 +59,11 @@ function chooseRadio(){
   const dims=W+' × '+H;
   $('layout').textContent=dims;
   $('format').textContent=(mono?'Mono':'Colour')+' · '+dims;
-  $('edition').textContent=mono?'Get mono ZIP':'Get colour ZIP';
-  document.querySelector('.intro .download').href=document.querySelector(mono?'#mono .zip':'#colour .zip').href;
-  $('mono').classList.toggle('chosen',mono);
-  $('colour').classList.toggle('chosen',!mono);
+  const card=(karen?'k':'')+(mono?'mono':'colour');
+  $('edition').textContent=(karen?'Get Karen ':'Get ')+(mono?'mono ZIP':'colour ZIP');
+  $('release').textContent=karen?'v0.2.2 beta':'v0.2.1 beta';
+  document.querySelector('.intro .download').href=document.querySelector('#'+card+' .zip').href;
+  cards.forEach(id=>$(id).classList.toggle('chosen',id===card));
   $('unit').classList.toggle('mono',mono);
   $('keys').hidden=!mono;
   $('unit').classList.toggle('portrait',H>W);
@@ -169,48 +171,93 @@ function press(key){
   if(wasDone && key===3 && labels[4]==='NO LINK') preset('weak');
   if(key===3 && before && !muted && !labels.includes('-- dBm')) beep(850,65);
 }
+// Load each edition independently. A radio selection never changes the edition.
+const players=new Map();
+let request=0;
+async function loadPlayer(isKaren) {
+  const files=isKaren?['SQKaren','SQKMono']:['SQFind','SQMono'];
+  const paths=files.map(name=>'SCRIPTS/TOOLS/'+name+'.lua').concat('demo.lua');
+  const [colour,bw,adapter]=await Promise.all(paths.map(async path=>{
+    const res=await fetch(path+'?v=022');
+    if(!res.ok) throw new Error(path);
+    return res.text();
+  }));
+  return fengari.load(adapter,'@demo.lua')()(colour,bw,paint,measure,beep);
+}
+async function chooseEdition(isKaren){
+  const current=++request;
+  karen=isKaren;
+  document.body.classList.toggle('karen',karen);
+  $('standard').setAttribute('aria-pressed',!karen);
+  $('angry').setAttribute('aria-pressed',karen);
+  chooseRadio();
+  index=0; pause();
+  run=null; keySet=''; lastMode='';
+  $('buttons').replaceChildren();
+  lcd.width=lcd.width;
+  lcd.setAttribute('aria-label','Loading radio preview');
+  $('loading').textContent='Loading the radio script…';
+  $('loading').hidden=false;
+  $('play').disabled=true;
+  presets.forEach(p=>{p.disabled=true;});
+  try {
+    if(!players.has(isKaren)) players.set(isKaren,loadPlayer(isKaren));
+    const player=await players.get(isKaren);
+    if(current!==request) return;
+    run=player;
+    preset(scene);
+    $('loading').hidden=true;
+    $('play').disabled=false;
+    presets.forEach(p=>{p.disabled=false;});
+  } catch(err) {
+    if(current!==request) return;
+    players.delete(isKaren);
+    run=null;
+    console.error(err);
+    $('loading').textContent='Preview unavailable. The downloads and guide are still available.';
+    $('cue').textContent='Select an edition to retry the preview.';
+  }
+}
 async function boot(){
   const url=new URL(location.href);
   const option=url.searchParams.get('radio');
   if([...$('size').options].some(o=>o.value===option)) $('size').value=option;
-  chooseRadio();
+  function updateAddress(){
+    url.hash='';
+    history.replaceState(null,'',url);
+  }
   $('size').onchange=()=>{
     chooseRadio();
     url.searchParams.set('radio',$('size').value);
-    url.hash='';
-    history.replaceState(null,'',url);
+    updateAddress();
     if(run) preset(scene);
   };
-  try {
-    const [src,bw,adapter]=await Promise.all(['SCRIPTS/TOOLS/SQFind.lua','SCRIPTS/TOOLS/SQMono.lua','demo.lua'].map(async path=>{
-      const res=await fetch(path+'?v=021');
-      if(!res.ok) throw new Error(path);
-      return res.text();
-    }));
-    run=fengari.load(adapter,'@demo.lua')()(src,bw,paint,measure,beep);
-    preset(scene);
-    $('loading').hidden=true;
-    $('play').disabled=false;
-    presets.forEach(p=>{p.disabled=false;p.onclick=()=>preset(p.dataset.scene);});
-    document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>press(Number(b.dataset.key)));
-    $('play').onclick=()=>{
-      if(timer){ pause(); return; }
-      if(!index || controls.length!==4) preset('weak');
-      $('playText').textContent='Pause walk';
-      $('play').setAttribute('aria-pressed','true');
-      timer=setInterval(advance,200);
-    };
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-    $('glass').addEventListener('keydown',e=>{
-      if(e.target!==$('glass')) return;
-      const key={ArrowRight:1,ArrowLeft:2,Enter:3,Escape:5}[e.key];
-      if(!key) return;
-      e.preventDefault();
-      press(key);
-    });
-  } catch(err) {
-    console.error(err);
-    $('loading').textContent='Preview unavailable. Use the download or read the field guide below.';
+  function change(isKaren){
+    if(karen===isKaren && run) return;
+    if(isKaren) url.searchParams.set('edition','karen');
+    else url.searchParams.delete('edition');
+    updateAddress();
+    return chooseEdition(isKaren);
   }
+  $('standard').onclick=()=>change(false);
+  $('angry').onclick=()=>change(true);
+  presets.forEach(p=>p.onclick=()=>preset(p.dataset.scene));
+  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>press(Number(b.dataset.key)));
+  $('play').onclick=()=>{
+    if(timer){ pause(); return; }
+    if(!index || controls.length!==4) preset('weak');
+    $('playText').textContent='Pause walk';
+    $('play').setAttribute('aria-pressed','true');
+    timer=setInterval(advance,200);
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  $('glass').addEventListener('keydown',e=>{
+    if(e.target!==$('glass')) return;
+    const key={ArrowRight:1,ArrowLeft:2,Enter:3,Escape:5}[e.key];
+    if(!key) return;
+    e.preventDefault();
+    press(key);
+  });
+  await chooseEdition(url.searchParams.get('edition')==='karen');
 }
 boot();

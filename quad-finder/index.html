@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1415">
-  <title>SQ Quad Finder · Lost drone finder for EdgeTX &amp; ELRS | Squadding Quads</title>
-  <meta name="description" content="Lost your FPV drone in the long grass? Try the interactive Squadding Quads signal finder, then download the free Lua tool for colour and monochrome EdgeTX radios with ExpressLRS telemetry.">
+  <title>SQ Quad Finder · Standard &amp; Angry Karen for EdgeTX &amp; ELRS | Squadding Quads</title>
+  <meta name="description" content="Lost your FPV drone in the long grass? Try SQ Quad Finder in Standard or Angry Karen mode, then download the free Lua tool for colour and monochrome EdgeTX radios with ExpressLRS telemetry.">
   <link rel="canonical" href="https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/">
   <link rel="icon" href="quad.svg">
   <link rel="preload" href="barlow.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=020">
+  <link rel="stylesheet" href="style.css?v=022">
   <script defer src="../pack-lottery/test-bench/vendor/fengari.js"></script>
-  <script defer src="demo.js?v=021"></script>
+  <script defer src="demo.js?v=022"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -32,6 +32,13 @@
       <div class="intro">
         <p class="eyebrow"><svg><use href="#bars"/></svg> EdgeTX <i>/</i> ExpressLRS</p>
         <h1>Quad <span>Finder</span></h1>
+        <div class="flavours" role="group" aria-label="Choose your edition">
+          <button type="button" id="standard" aria-pressed="true"><svg aria-hidden="true"><use href="#bars"/></svg>Standard</button>
+          <button type="button" id="angry" aria-pressed="false"><span aria-hidden="true"></span>Angry Karen</button>
+        </div>
+        <div class="karen-poster">
+          <p>Find your quad<br><em>before Karen does!</em></p>
+        </div>
         <p class="lead">Lost your quad in the long grass? Walk a few paces and let your radio tell you whether the signal’s getting stronger.</p>
         <div class="picker">
           <label for="size">Choose your radio</label>
@@ -117,7 +124,7 @@
           <a class="download" href="SQ-Quad-Finder-Colour-v0.2.1.zip" download><svg><use href="#down"/></svg> <span id="edition">Get colour ZIP</span></a>
           <a class="more" href="#install">Install guide <span>↓</span></a>
         </div>
-        <p class="meta"><strong>v0.2.1 beta</strong> &nbsp;·&nbsp; <span id="layout">480 × 272</span> &nbsp;·&nbsp; GPS optional</p>
+        <p class="meta"><strong id="release">v0.2.1 beta</strong> &nbsp;·&nbsp; <span id="layout">480 × 272</span> &nbsp;·&nbsp; GPS optional</p>
         <div class="trail" aria-hidden="true">
           <svg viewBox="0 0 480 105">
             <g stroke="#576256" stroke-width="1"><path d="M0 72h42M21 51v42M357 52h116M415 0v105"/><circle cx="415" cy="52" r="47" stroke-dasharray="1 5"/></g>
@@ -177,8 +184,9 @@
     <div>
       <div class="eyebrow"><span class="rule"></span> Radio setup</div>
       <h2>Install <span>Quad Finder</span></h2>
-      <p>Choose the edition for your screen. Each ZIP contains one Lua file and a quick-start guide. Both need EdgeTX with Lua and ExpressLRS telemetry. Designed for EdgeTX 2.11 and newer.</p>
+      <p>Choose Standard or Angry Karen, then pick the ZIP for your screen. Each contains one Lua file and a guide. Both editions use the same signal tracking and need EdgeTX 2.11 or newer with Lua and ExpressLRS telemetry.</p>
       <div class="versions">
+        <h3>Standard <small>v0.2.1 beta</small></h3>
         <div id="colour" class="chosen">
           <b>Colour</b><small>V12 Max, T15, T22, TX16S and more</small>
           <a class="zip" download href="SQ-Quad-Finder-Colour-v0.2.1.zip">Colour ZIP ↓</a>
@@ -189,18 +197,29 @@
           <a class="zip" download href="SQ-Quad-Finder-Mono-v0.2.1.zip">Mono ZIP ↓</a>
           <a class="single" download href="SCRIPTS/TOOLS/SQMono.lua?v=021">SQMono.lua</a>
         </div>
+        <h3 class="karen-title">Angry Karen <small>v0.2.2 beta</small></h3>
+        <div id="kcolour">
+          <b>Colour</b><small>SQ Angry Karen</small>
+          <a class="zip" download href="SQ-Quad-Finder-Angry-Karen-Colour-v0.2.2.zip" aria-label="Angry Karen colour ZIP">Colour ZIP ↓</a>
+          <a class="single" download href="SCRIPTS/TOOLS/SQKaren.lua?v=022">SQKaren.lua</a>
+        </div>
+        <div id="kmono">
+          <b>Monochrome</b><small>SQ Karen Mono</small>
+          <a class="zip" download href="SQ-Quad-Finder-Angry-Karen-Mono-v0.2.2.zip" aria-label="Angry Karen mono ZIP">Mono ZIP ↓</a>
+          <a class="single" download href="SCRIPTS/TOOLS/SQKMono.lua?v=022">SQKMono.lua</a>
+        </div>
       </div>
-      <a class="more" href="#size">Change radio ↑</a>
+      <a class="more" href="#standard">Change edition or radio ↑</a>
     </div>
     <ol>
-      <li><h3>Copy one file</h3>Unzip your edition and copy its Lua file into <code>/SCRIPTS/TOOLS/</code> on your radio’s SD card. If updating, replace the old copy and reopen the tool. Check for v0.2.1 under <b>Info</b>.</li>
+      <li><h3>Copy one file</h3>Unzip your edition and copy its Lua file into <code>/SCRIPTS/TOOLS/</code> on your radio’s SD card. Keep the filename as supplied. You can install Angry Karen alongside Standard. Check the version under <b>Info</b>.</li>
       <li><h3>Check your sensors</h3>With props removed and the receiver powered, open <b>Model → Telemetry → Discover new sensors</b>. Look for TRSS, 1RSS or 2RSS. Stop discovery once they appear.</li>
-      <li><h3>Open the tool</h3>After disarming, open <b>SYS → Tools</b>. Choose <b>SQ Quad Finder</b> for colour or <b>SQ Finder Mono</b> for monochrome. Try a short walk with the quad in sight. Keep an eye on VTX temperature. This tool leaves video power alone.</li>
+      <li><h3>Open the tool</h3>After disarming, open <b>SYS → Tools</b>. For Angry Karen, choose <b>SQ Angry Karen</b> on colour radios or <b>SQ Karen Mono</b> on monochrome. The original tools are <b>SQ Quad Finder</b> and <b>SQ Finder Mono</b>. Try a short walk with the quad in sight. Keep an eye on VTX temperature. This tool leaves video power alone.</li>
     </ol>
   </section></div>
   <section class="wrap block answers">
-    <div><div class="eyebrow"><span class="rule"></span> v0.2.1 beta</div><h2>Field <span>notes</span></h2>
-      <p>This update keeps the graph intact between telemetry reports. Both editions passed replay tests across seven screen layouts. Testing on physical radios is still pending.</p>
+    <div><div class="eyebrow"><span class="rule"></span> Both editions</div><h2>Field <span>notes</span></h2>
+      <p>Both editions keep the graph intact between telemetry reports. The Angry Karen prompts passed software checks on seven screen layouts. The new edition still needs testing on physical radios.</p>
       <a class="more" href="https://github.com/rcfamily772-commits/squadding-quads-overlays/tree/main/quad-finder">View source and tests <svg><use href="#external"/></svg></a>
     </div>
     <div class="faq">
@@ -220,6 +239,7 @@
         </table>
         <p>Based on the <a href="https://github.com/EdgeTX/edgetx-sdcard/blob/master/sdcard.json">EdgeTX screen list</a>. Starred variants use the parent model’s layout as a preview. Check that your firmware supports Lua tools and the required sensors.</p>
       </details>
+      <details><summary>What does Angry Karen change?</summary><p>She’s racing you to the quad. Search hints change with the signal and rotate every five seconds while a status holds. Small radios get shorter lines. The beeps, GPS, link warnings and signal tracking work just as they do in Standard. Karen’s lines are on screen only.</p><p><a href="?edition=karen#demo">Try Angry Karen</a> and press Play walk, or tap Strong to preview a close search.</p></details>
       <details><summary>How do I use the controls?</summary><p>On the Boxer and Pocket, turn the wheel to highlight a command and press it to confirm. Use RTN or Exit to go back. Try the arrows and Enter below the simulated monochrome display. On a colour radio you can also tap the controls if the screen supports touch. Mark replaces your previous reference. Mute silences the finder. Info shows the signal source and any captured GPS position. On the small mono screen it also shows the original marked reading.</p><p>In the demo, select a status for a snapshot or press Play walk for a simulated search. Select Sound to hear the beeps. Each preset starts a fresh example with a mark already set.</p></details>
       <details><summary>What if the battery came out?</summary><p>With no receiver power there’s no live signal to follow. Check your last DVR frame, flight logs or a separate lost-model buzzer. If the tool was already open, check Info for a previous GPS reading before closing it.</p></details>
       <details><summary>Can I use it without GPS?</summary><p>Yes. The search uses radio signal strength. If fresh GPS and Sats readings are available with at least six satellites, Info keeps the latest coordinates and their age for this search. They may differ from the crash site. Closing the script or starting another search clears them.</p></details>
