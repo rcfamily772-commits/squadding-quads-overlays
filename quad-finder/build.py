@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 editions = [
     ("Colour", "SQFind.lua", "SQ Quad Finder", "320x240, 480x272, 480x320, 320x480 and 800x480"),
     ("Mono", "SQMono.lua", "SQ Finder Mono", "128x64 (Boxer, Pocket) and 212x64"),
@@ -28,7 +28,8 @@ https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/
 
 INSTALL
 1. Copy {filename} into /SCRIPTS/TOOLS/ on your radio SD card.
-   Leave other scripts in place. No images, audio files or companion script needed.
+   Replace any previous copy of {filename}. Leave other scripts in place.
+   Reopen the tool and check for v{VERSION} on the Info screen.
 2. Target EdgeTX 2.11+ with Lua and ExpressLRS telemetry.
    With props removed and the receiver powered, open Model > Telemetry.
    Discover sensors and stop discovery once TRSS, 1RSS or 2RSS appears.
@@ -47,7 +48,7 @@ Software replay tested. Physical radio and field tests pending.
         destination = ROOT / f"SQ-Quad-Finder-{edition}-v{VERSION}.zip"
         with ZipFile(destination, "w") as archive:
             for name, data in [(path,source),("QUICK-START.txt",notes.encode("utf8"))]:
-                entry = ZipInfo(name,(2026,12,12,0,0,0))
+                entry = ZipInfo(name,(2026,12,16,0,0,0))
                 entry.external_attr = 0o100644 << 16
                 archive.writestr(entry,data,compress_type=ZIP_DEFLATED)
         with ZipFile(destination) as archive:

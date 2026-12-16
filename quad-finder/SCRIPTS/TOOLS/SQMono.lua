@@ -1,5 +1,5 @@
 local toolName = "TNS|SQ Finder Mono|TNE"
--- Squadding Quads / Quad Finder 0.2.0 beta. EdgeTX 128x64 or 212x64.
+-- Squadding Quads / Quad Finder 0.2.1 beta. EdgeTX 128x64 or 212x64.
 -- Disarm before use. Select with wheel or +/- then ENTER. EXIT goes back.
 -- Independent implementation. Concept credit: Kraken Finder by KrakenFPVRC.
 local W, H = LCD_W, LCD_H
@@ -13,7 +13,8 @@ if H~=64 or (W~=128 and W~=212) then
   end}
 end
 local wide=W==212
-local STEP, N = 20, 36  -- 5 Hz, up to 7.2 seconds drawn, in 10 ms ticks
+local STEP, N = 20, 36  -- 5 Hz, about 7.2 seconds drawn, in 10 ms ticks
+local GAP, RETRY = 60, 4  -- expire 600 ms after last good data, retry after 40 ms
 local sensors, s
 local function signed(n)
   return (n > 0 and "+" or "") .. n
@@ -31,7 +32,7 @@ local function clearWindow()
 end
 local function start(now, muted)
   s = {mode="scan", selected=1, start=now, tick=now-STEP,
-       nextTone=now, muted=muted, lastGPS=now-100, reason="NO LINK"}
+       gaps=0, losses=0, nextTone=now, muted=muted, lastGPS=now-100, reason="NO LINK"}
   clearWindow()
 end
 local function init()
@@ -63,13 +64,18 @@ local function readLink(now)
   if getRSSI() <= 0 then return nil,"NO LINK" end
   if sensors.TQly then
     local q = fresh("TQly")
-    if type(q) ~= "number" or q <= 0 then return nil,"LINK LOST" end
+    if type(q) ~= "number" then return nil,"NO DATA" end
+    if q <= 0 then return nil,"LINK LOST" end
   end
   local t = signal("TRSS")
   if t then return t,"TRSS" end
-  -- Allow a short gap before moving from a previously working downlink.
-  if s.source == "TRSS" and now-s.last < 100 then return nil,"NO DATA" end
+  -- A late report should not cost a mark by switching sensors or antennas.
+  local wait = s.last and now-s.last < GAP
+  if wait and s.source=="TRSS" then return nil,"NO DATA" end
   local a,b = signal("1RSS"), signal("2RSS")
+  if wait and ((s.source=="1RSS" and not a) or (s.source=="2RSS" and not b)) then
+    return nil,"NO DATA"
+  end
   if not a and not b then return nil,"NO DATA" end
   -- Stay on the same antenna while it works. Never blend antennas.
   if a and (s.source=="1RSS" or not b or (s.source~="2RSS" and a>=b)) then
@@ -98,22 +104,36 @@ local function past(k)
 end
 local function sample(now)
   if now-s.tick < STEP then return end
-  if now-s.tick >= 2*STEP then
-    if s.raw1 then clearWindow() end
-    s.tick=now
-  else
-    s.tick=s.tick+STEP  -- carry late frames forward instead of drifting
-  end
+  local age = s.last and now-s.last
+  if s.retry and now<s.retry and age<GAP then return end
   gps(now)
   local v,src = readLink(now)
+  -- EdgeTX can drop isFresh between ELRS handset reports (typically 240 ms).
+  -- Retry the same slot. Never feed old dBm into the filter or renew s.last.
+  -- Explicit stream loss and a reported zero TQly always bypass this grace.
+  if not v and src=="NO DATA" and s.raw1 and age<GAP then
+    s.retry=now+RETRY
+    return
+  end
+  if now-s.tick >= 2*STEP then s.tick=now else s.tick=s.tick+STEP end
+  if s.retry and v and age<GAP then s.gaps=s.gaps+1 end
+  s.retry=nil
   if not v then
-    if s.raw1 then clearWindow() end
+    if s.raw1 then
+      s.losses=s.losses+1
+      clearWindow()
+    end
     s.reason = src
     if s.last and (src=="NO LINK" or src=="NO DATA") then s.reason="LINK LOST" end
     return
   end
+  if s.raw1 and age>=GAP then clearWindow() end  -- long pause between run calls
   local power
-  if src~="TRSS" then power=fresh("TPWR") end
+  if src~="TRSS" then
+    power=fresh("TPWR")
+    if power then s.powerTime=now
+    elseif src==s.source and s.powerTime and now-s.powerTime<GAP then power=s.power end
+  end
   if src~=s.source or power~=s.power then
     if s.source then s.resetUntil=now+250 end
     s.peak,s.mark=nil,nil
@@ -132,7 +152,7 @@ local function sample(now)
   s.head,s.count = s.head%N+1,min(N,s.count+1)
   s.trace[s.head] = s.avg
   if s.count>=18 then
-    -- Centroids of the two 3-sample windows are 3 seconds apart.
+    -- Window centres are about 3 seconds apart at the target cadence.
     local d = (past(0)+past(1)+past(2)-past(15)-past(16)-past(17))/3
     s.delta = floor(d+0.5)
     if d>=4 then s.trend=1
@@ -165,7 +185,7 @@ end
 local function header(now)
   lcd.clear()
   text(1,0,"SQ",INVERS)
-  text(16,0,wide and "QUAD FINDER" or "FINDER")
+  text(16,0,s.mode=="info" and "v0.2.1" or (wide and "QUAD FINDER" or "FINDER"))
   text(wide and 113 or 59,0,s.source or "----")
   text(W-1,0,clock((s.finish or now)-s.start),RIGHT)
   lcd.drawFilledRectangle(0,8,W,1)
@@ -212,7 +232,7 @@ local function detail(now)
     centred(10,s.lat and ("Last GPS "..clock(now-s.when).." ago") or "No GPS this session")
     centred(19,s.lat and ("Lat "..s.lat) or "GPS optional")
     centred(28,s.lon and ("Lon "..s.lon) or "6+ sats for capture")
-    centred(37,s.source=="TRSS" and "TRSS downlink" or (s.source and "Uplink power varies" or "Waiting for RSSI"))
+    centred(37,"Gaps "..min(s.gaps,9999).." / Lost "..min(s.losses,9999))
     centred(46,s.mark and ("Mark "..s.mark.." dBm") or "Keep disarmed")
   elseif s.mode=="ask" then
     centred(12,"Quad in sight?",MIDSIZE)
@@ -255,7 +275,7 @@ local function run(event)
   end
   if pick then
     if s.mode=="scan" then
-      if pick==1 and s.level then s.mark=s.level
+      if pick==1 and s.level and not s.retry then s.mark=s.level
       elseif pick==2 then s.muted=not s.muted
       elseif pick==3 then mode("info")
       elseif pick==4 then mode("ask") end

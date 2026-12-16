@@ -1,4 +1,4 @@
-# SQ Quad Finder · v0.2.0 beta
+# SQ Quad Finder · v0.2.1 beta
 
 **A free, read-only search tool for colour and monochrome EdgeTX radios with ExpressLRS telemetry.** Disarm before opening it. Use it on foot to compare signal strength while searching for a downed model.
 
@@ -10,8 +10,8 @@ Both standalone scripts detect the screen dimensions. Install one file. No other
 
 | Edition | ZIP with guide | Lua only | Tool name |
 | --- | --- | --- | --- |
-| Colour | [Colour ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Colour-v0.2.0.zip) | [SQFind.lua](SCRIPTS/TOOLS/SQFind.lua) | SQ Quad Finder |
-| Monochrome | [Mono ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Mono-v0.2.0.zip) | [SQMono.lua](SCRIPTS/TOOLS/SQMono.lua) | SQ Finder Mono |
+| Colour | [Colour ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Colour-v0.2.1.zip) | [SQFind.lua](SCRIPTS/TOOLS/SQFind.lua) | SQ Quad Finder |
+| Monochrome | [Mono ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/SQ-Quad-Finder-Mono-v0.2.1.zip) | [SQMono.lua](SCRIPTS/TOOLS/SQMono.lua) | SQ Finder Mono |
 
 | Screen | Radio examples |
 | --- | --- |
@@ -27,7 +27,7 @@ The presets follow the [EdgeTX display target list](https://github.com/EdgeTX/ed
 
 ## Quick start
 
-1. Unzip the edition matching your radio. Copy the Lua file into `/SCRIPTS/TOOLS/` on the radio SD card. Leave other files in place.
+1. Unzip the edition matching your radio. Copy the Lua file into `/SCRIPTS/TOOLS/` on the radio SD card. If updating, replace the matching file and reopen the tool. Check **Info** for v0.2.1.
 2. Remove the props for a bench test. Use the correct model, powered receiver and telemetry. Under **Model → Telemetry**, discover sensors and look for **TRSS**, **1RSS** or **2RSS**. Keep the standard names. Stop discovery before opening the tool.
 3. On EdgeTX with Lua (target 2.11+), open **SYS → Tools** and choose **SQ Quad Finder** for colour or **SQ Finder Mono** for monochrome. Sampling starts immediately. Turn the wheel or use + and − to highlight a command. Press Enter to select it. Touch works on compatible colour screens. Exit goes back or closes the tool. One-time tools may suspend other Lua scripts.
 4. Test beside a visible, stationary quad before relying on it outside. Confirm that the source and dBm change when you move. Keep the model disarmed and monitor the battery and VTX temperature. The tool sends no flight controller, VTX or transmitter power commands.
@@ -50,9 +50,24 @@ Choose a landmark and press **Mark**. Walk a few paces with your radio held cons
 
 On the Boxer and Pocket the selected command is highlighted in reverse video. **Found** asks you to confirm by sight and stops the timer. **New search** resets the readings and GPS memory. Nothing is saved to the SD card.
 
+**Info** shows two counters for the current search. **Gaps** counts short interruptions that recovered on retry. **Lost** counts times the finder lost usable signal data after tracking began. These counters describe the finder’s readings and cannot diagnose an RC failsafe. Both reset with **New search**.
+
+While waiting for a fresh report, the display briefly holds its last reading. The finder pauses tones, new graph points and marking. A radio stream loss or a fresh zero TQly stops guidance on the next check. If readings remain unavailable 0.6 seconds after the last good sample, the finder uses a fresh fallback if possible or shows **Link lost**.
+
 **Info** shows the source and most recent eligible GPS reading seen while the tool was open. It needs fresh `GPS` and `Sats` data with at least six satellites. The age is time since observation. Satellite count cannot guarantee a good position. Check the coordinates before exiting. If power was lost before opening the tool, use DVR footage, previously saved telemetry or a separate buzzer.
 
 Signal strength cannot provide a compass bearing, exact distance or guaranteed location. A thrown battery or dead receiver stops live tracking. Terrain, antenna orientation, reflections and changing output power can mislead the search.
+
+## What changed in v0.2.1
+
+- Fixed repeated **Strong → Link lost → Sampling** resets during normal gaps between link reports. Both editions retry on the next available frame after 40 ms. A retry never extends the last good reading’s timestamp.
+- A short gap on an active antenna or in TPWR no longer discards a mark. Changing sensor or reported uplink power still starts a new comparison.
+- Open **Info** for the version, recovered gaps and losses. No model or ExpressLRS settings need changing for this update.
+- Previous downloads remain available for [colour](SQ-Quad-Finder-Colour-v0.2.0.zip) and [mono](SQ-Quad-Finder-Mono-v0.2.0.zip).
+
+### Why the warning could repeat every 1.2 seconds
+
+The finder samples every 200 ms. ExpressLRS defaults to a [240 ms interval](https://github.com/ExpressLRS/ExpressLRS/blob/master/src/lib/OPTIONS/options.cpp#L182) for [link statistics sent to the handset](https://github.com/ExpressLRS/ExpressLRS/blob/master/src/src/tx_main.cpp#L1393-L1416). EdgeTX tracks [current and fresh readings separately](https://luadoc.edgetx.org/latest/api-reference/sources/get-source-value/). Its [timeout counter](https://github.com/EdgeTX/edgetx/blob/main/radio/src/telemetry/telemetry.cpp#L421-L435) can clear [the freshness flag](https://github.com/EdgeTX/edgetx/blob/main/radio/src/telemetry/telemetry_sensors.h#L144-L147) just before the next report. The two intervals line up every 1.2 seconds. The old code cleared the filter on any missed poll, even with a steady receiver. Actual timing depends on firmware and configuration.
 
 ## What changed in v0.2.0
 
@@ -73,11 +88,11 @@ The concept comes from **Kraken Finder by KrakenFPVRC**. This is an independent 
 | Prompts for recovery after sustained high signal, with taps outside the button also accepted | Allows manual confirmation at any strength, including after a dropout. Only an explicit second action ends the search. |
 | Can request VTX pit or low power over MSP and attempts to restore on exit | Keeps the tool read-only. An interrupted connection can prevent confirmation of a restore. Use your normal video heat management. |
 
-TRSS measures the telemetry downlink at the transmitter. The 1RSS and 2RSS fallbacks measure the uplink at the receiver and can shift with dynamic transmitter power. Without TPWR, a power change cannot be detected. A short outage clears the trend but keeps an existing mark and peak for the same source and observed power. The time shown during loss is since the last accepted reading. Sensor freshness is limited to what EdgeTX reports.
+TRSS measures the telemetry downlink at the transmitter. The 1RSS and 2RSS fallbacks measure the uplink at the receiver and can shift with dynamic transmitter power. Without TPWR, a power change cannot be detected. A confirmed loss clears the trend but keeps an existing mark and peak for the same source and observed power. The time shown during loss is since the last accepted reading. Sensor freshness is limited to what EdgeTX reports.
 
 ## Verification and limits
 
-Run `lua tests/replay.lua` and `lua tests/mono.lua` from this directory using Lua 5.3 or 5.4. Run `python3 build.py` to check the shared signal code and package the two standalone scripts. The test mocks the EdgeTX APIs and checks the screen text, bounds, loss and reacquisition, isolated spikes, positive and negative RSSI, power and antenna changes, GPS, keys, touch and mute. Display presets are 320×240, 480×272, 480×320, 320×480 800×480, 128×64 and 212×64. Software replay and browser tests passed. Physical radio, thermal and outdoor range tests are pending.
+Run `lua tests/replay.lua`, `lua tests/mono.lua` and `lua tests/timing.lua` from this directory using Lua 5.3 or 5.4. Run `python3 build.py` to check the shared signal code and package the two standalone scripts. The test mocks the EdgeTX APIs and checks the screen text, bounds, loss and reacquisition, isolated spikes, positive and negative RSSI, power and antenna changes, GPS, keys, touch and mute. Display presets are 320×240, 480×272, 480×320, 320×480, 800×480, 128×64 and 212×64. The timing test uses 384 twelve-second simulations with 24 phase offsets, four display update patterns and signals of −16 and −98 dBm. It also checks prolonged gaps, immediate loss indications, reacquisition and antenna fallback. Software replays and tests of the web demo with Fengari and simulated controls passed. Physical radio, thermal and outdoor range tests are pending.
 
 The web page runs the same download with the existing [Fengari runtime](../pack-lottery/test-bench/vendor/LICENSE.txt) and a local [adapter](demo.lua). It simulates telemetry and approximates radio fonts. Presets are snapshots. **Play walk** advances time. The browser starts muted. The radio starts with tones enabled. The site uses a Latin subset of Barlow Condensed ExtraBold Italic under the [SIL Open Font License](OFL.txt).
 

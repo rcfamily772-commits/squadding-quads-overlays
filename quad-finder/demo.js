@@ -183,7 +183,7 @@ async function boot(){
   };
   try {
     const [src,bw,adapter]=await Promise.all(['SCRIPTS/TOOLS/SQFind.lua','SCRIPTS/TOOLS/SQMono.lua','demo.lua'].map(async path=>{
-      const res=await fetch(path+'?v=020');
+      const res=await fetch(path+'?v=021');
       if(!res.ok) throw new Error(path);
       return res.text();
     }));

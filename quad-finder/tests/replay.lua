@@ -65,16 +65,18 @@ local function replay(w,h)
   assert(sounds>0)
   local before=sounds
   stale.TRSS=true
-  frame() expect("LINK LOST","-- dBm")
+  frame() expect("COLDER","-68 dBm") -- wait for a late TRSS, ignore live 1RSS
   link=0
-  repeatFrames(12) expect("LINK LOST")
+  frame() expect("LINK LOST","-- dBm")
+  repeatFrames(11) expect("LINK LOST")
   assert(sounds==before)
   frame(4,.65) expect("51.50000, -1.25000")
   frame(5) expect("LINK LOST")
   link,stale.TRSS=98,nil
   repeatFrames(3) expect("SAMPLING","-68 dBm","Mark -44  /  -24 dB")
   sensors.TQly=0
-  repeatFrames(10) expect("LINK LOST")
+  frame() expect("LINK LOST","-- dBm")
+  repeatFrames(9) expect("LINK LOST")
   sensors.TQly=100
   repeatFrames(26) expect("STEADY")
   frame(1) frame(3) expect("SOUND")

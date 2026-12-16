@@ -80,11 +80,12 @@ for _,width in ipairs({128,212}) do
   tick(10) check("COLDER","Go back")
   local before=tones
   old.TRSS=true
-  key() check("LINK LOST","-- dBm")
+  key() check("COLDER") -- still current, between reports
   strength=0
-  tick(18) check("LINK LOST","Best -42")
+  key() check("LINK LOST","-- dBm")
+  tick(17) check("LINK LOST","Best -42")
   assert(before==tones)
-  doAction("INFO") check("Lat -89.98765","Lon -178.12345","Mark -103 dBm")
+  doAction("INFO") check("Lat -89.98765","Lon -178.12345","Mark -103 dBm","v0.2.1","Gaps 0 / Lost 1")
   key(5) check("LINK LOST")
   old.TRSS,strength=nil,90
   tick(4) check("SAMPLING","-90 dBm")

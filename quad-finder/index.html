@@ -11,7 +11,7 @@
   <link rel="preload" href="barlow.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css?v=020">
   <script defer src="../pack-lottery/test-bench/vendor/fengari.js"></script>
-  <script defer src="demo.js?v=020"></script>
+  <script defer src="demo.js?v=021"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -114,10 +114,10 @@
           </select>
         </div>
         <div class="actions">
-          <a class="download" href="SQ-Quad-Finder-Colour-v0.2.0.zip" download><svg><use href="#down"/></svg> <span id="edition">Get colour ZIP</span></a>
+          <a class="download" href="SQ-Quad-Finder-Colour-v0.2.1.zip" download><svg><use href="#down"/></svg> <span id="edition">Get colour ZIP</span></a>
           <a class="more" href="#install">Install guide <span>↓</span></a>
         </div>
-        <p class="meta"><strong>v0.2.0 beta</strong> &nbsp;·&nbsp; <span id="layout">480 × 272</span> &nbsp;·&nbsp; GPS optional</p>
+        <p class="meta"><strong>v0.2.1 beta</strong> &nbsp;·&nbsp; <span id="layout">480 × 272</span> &nbsp;·&nbsp; GPS optional</p>
         <div class="trail" aria-hidden="true">
           <svg viewBox="0 0 480 105">
             <g stroke="#576256" stroke-width="1"><path d="M0 72h42M21 51v42M357 52h116M415 0v105"/><circle cx="415" cy="52" r="47" stroke-dasharray="1 5"/></g>
@@ -171,7 +171,7 @@
       <article><div class="step-number">03 <svg viewBox="0 0 120 48"><path d="M2 40h28a15 15 0 0 0 0-30H12m9 10-10-10 10-8M70 42l-6-17m16 17-3-28m13 28 8-33m2 33 13-15"/></svg></div>
         <h3>Double back if it falls</h3><p>If it stays <b>Colder</b>, return to the better spot and try another line. At <b>Strong</b>, check the grass and branches. Tap <b>Found</b> only when you see it.</p></article>
     </div>
-    <aside><strong>What the numbers mean</strong><p>The trend shows the change over three seconds. Mark shows the change since the spot you saved. Trees, reflections, antenna angles and power changes can fool both. Signal strength can’t tell you a distance or compass bearing.</p></aside>
+    <aside><strong>What the numbers mean</strong><p>The trend shows the change over roughly three seconds. Mark shows the change since the spot you saved. Trees, reflections, antenna angles and power changes can fool both. Signal strength can’t tell you a distance or compass bearing.</p></aside>
   </section>
   <div class="band"><section id="install" class="wrap block install">
     <div>
@@ -181,26 +181,26 @@
       <div class="versions">
         <div id="colour" class="chosen">
           <b>Colour</b><small>V12 Max, T15, T22, TX16S and more</small>
-          <a class="zip" download href="SQ-Quad-Finder-Colour-v0.2.0.zip">Colour ZIP ↓</a>
-          <a class="single" download href="SCRIPTS/TOOLS/SQFind.lua">SQFind.lua</a>
+          <a class="zip" download href="SQ-Quad-Finder-Colour-v0.2.1.zip">Colour ZIP ↓</a>
+          <a class="single" download href="SCRIPTS/TOOLS/SQFind.lua?v=021">SQFind.lua</a>
         </div>
         <div id="mono">
           <b>Monochrome</b><small>Boxer, Pocket, GX12, X9D+ 2019 and more</small>
-          <a class="zip" download href="SQ-Quad-Finder-Mono-v0.2.0.zip">Mono ZIP ↓</a>
-          <a class="single" download href="SCRIPTS/TOOLS/SQMono.lua">SQMono.lua</a>
+          <a class="zip" download href="SQ-Quad-Finder-Mono-v0.2.1.zip">Mono ZIP ↓</a>
+          <a class="single" download href="SCRIPTS/TOOLS/SQMono.lua?v=021">SQMono.lua</a>
         </div>
       </div>
       <a class="more" href="#size">Change radio ↑</a>
     </div>
     <ol>
-      <li><h3>Copy one file</h3>Unzip your edition and copy its Lua file into <code>/SCRIPTS/TOOLS/</code> on your radio’s SD card. Leave other files in place.</li>
+      <li><h3>Copy one file</h3>Unzip your edition and copy its Lua file into <code>/SCRIPTS/TOOLS/</code> on your radio’s SD card. If updating, replace the old copy and reopen the tool. Check for v0.2.1 under <b>Info</b>.</li>
       <li><h3>Check your sensors</h3>With props removed and the receiver powered, open <b>Model → Telemetry → Discover new sensors</b>. Look for TRSS, 1RSS or 2RSS. Stop discovery once they appear.</li>
       <li><h3>Open the tool</h3>After disarming, open <b>SYS → Tools</b>. Choose <b>SQ Quad Finder</b> for colour or <b>SQ Finder Mono</b> for monochrome. Try a short walk with the quad in sight. Keep an eye on VTX temperature. This tool leaves video power alone.</li>
     </ol>
   </section></div>
   <section class="wrap block answers">
-    <div><div class="eyebrow"><span class="rule"></span> v0.2.0 beta</div><h2>Field <span>notes</span></h2>
-      <p>The browser demo runs the download with simulated telemetry and approximate radio fonts. Seven screen layouts have passed software replay tests. Physical radio and outdoor testing are still pending.</p>
+    <div><div class="eyebrow"><span class="rule"></span> v0.2.1 beta</div><h2>Field <span>notes</span></h2>
+      <p>This update keeps the graph intact between telemetry reports. Both editions passed replay tests across seven screen layouts. Testing on physical radios is still pending.</p>
       <a class="more" href="https://github.com/rcfamily772-commits/squadding-quads-overlays/tree/main/quad-finder">View source and tests <svg><use href="#external"/></svg></a>
     </div>
     <div class="faq">
@@ -223,6 +223,7 @@
       <details><summary>How do I use the controls?</summary><p>On the Boxer and Pocket, turn the wheel to highlight a command and press it to confirm. Use RTN or Exit to go back. Try the arrows and Enter below the simulated monochrome display. On a colour radio you can also tap the controls if the screen supports touch. Mark replaces your previous reference. Mute silences the finder. Info shows the signal source and any captured GPS position. On the small mono screen it also shows the original marked reading.</p><p>In the demo, select a status for a snapshot or press Play walk for a simulated search. Select Sound to hear the beeps. Each preset starts a fresh example with a mark already set.</p></details>
       <details><summary>What if the battery came out?</summary><p>With no receiver power there’s no live signal to follow. Check your last DVR frame, flight logs or a separate lost-model buzzer. If the tool was already open, check Info for a previous GPS reading before closing it.</p></details>
       <details><summary>Can I use it without GPS?</summary><p>Yes. The search uses radio signal strength. If fresh GPS and Sats readings are available with at least six satellites, Info keeps the latest coordinates and their age for this search. They may differ from the crash site. Closing the script or starting another search clears them.</p></details>
+      <details><summary>What do Gaps and Lost mean in Info?</summary><p>Gaps counts brief pauses that cleared on retry. The finder holds the last reading and pauses beeps while it waits. Lost counts times the finder ran out of usable signal data after tracking began. A radio stream loss or fresh zero TQly stops guidance at the next check. Missing readings time out 0.6 seconds after the last good sample unless another sensor is available. These counters reset with New search.</p></details>
       <details><summary>Why does the screen say No sensor or Link lost?</summary><p>No sensor means the script couldn’t find any of the three standard RSSI sensor names when it started. Discover them, check their names, then reopen the tool. Link lost means usable data stopped. Return to your last good spot. Beeps stop and the trend rebuilds when readings return.</p></details>
       <details><summary>What are TRSS, 1RSS and 2RSS?</summary><p>TRSS is the telemetry signal received at your radio. The fallback sensors 1RSS and 2RSS measure the uplink at the quad. Dynamic transmitter power can skew them. A sensor switch or a detected uplink power change clears the mark, best and trend. New Base means you should mark again.</p></details>
       <details><summary>Does it put the VTX into pit mode?</summary><p>No. Quad Finder reads telemetry only. It sends no VTX or flight controller commands and writes no settings. Monitor heat and battery condition during recovery.</p></details>
