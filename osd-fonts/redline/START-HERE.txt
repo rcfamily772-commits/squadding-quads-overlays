@@ -1,0 +1,98 @@
+SQUADDING QUADS  /  REDLINE  /  O4 COLLECTION
+DJI Goggles 3 + VISOR Font Engine  •  Betaflight  •  v1.0
+
+QUICK START
+
+1. Extract the ZIP. Merge the supplied fonts folder into the root of the
+   goggles' microSD card. Leave your existing fonts in place. All 30 PNGs
+   belong directly inside /fonts. Keep their filenames intact.
+
+   Example    /fonts/BTFL_SQ02-Karen_HD.png
+
+2. On the goggles, open Plugins > Font Engine. Switch on Enabled and
+   Auto SD discover. Under Flight controllers enable Betaflight. Under
+   Fonts enable the SQ families you want to see.
+
+3. Open DJI Settings > Display. Choose Betaflight, your current resolution
+   and the font family you want. The Night switch selects its night version.
+   HD matches a 53-column Betaflight OSD. Match the grid you already use.
+
+   MENU NAME        ARMING LOGO
+   SQ01-RealWorld   Squadding Quads • FPV. Tested in the real world.
+   SQ02-Karen       Home of the Angry Karen
+   SQ03-Anal-OG     I ♥ ANAL-OG
+   SQ04-TwoToFly    One stick to walk. Two to fly.
+   SQ05-Sheets      We don't fly spreadsheets.
+
+4. With propellers removed, verify that your existing live Betaflight OSD
+   displays correctly through the O4 link. Check battery voltage, decimal
+   points, link data, units and warnings. If anything looks wrong, select
+   Default in Settings > Display and resolve the issue before flying.
+
+SHOW THE LOGO ON ARM
+
+Betaflight decides when to display the logo. If this is already enabled,
+you can keep your settings. If you only see ARMED, check the following
+in the Betaflight CLI and record the original values for each quad.
+
+get osd_logo_on_arming
+
+If your build reports both settings below, the following example shows the
+logo on every arm for 0.5 seconds. The duration is in tenths of a second.
+Use these three lines only if you want to change those settings.
+
+set osd_logo_on_arming = ON
+set osd_logo_on_arming_duration = 5
+save
+
+For the first arm after power-up only, use FIRST_ARMING instead of ON if
+your firmware lists it. For one second, set the duration to 10. Keep the
+quad stationary until the normal OSD returns. To undo, restore the values
+you recorded and save. OFF disables the logo on arm.
+
+Keep the props off during setup. Connect goggles and air unit, establish
+live video, then disconnect the configurator and USB before a bench arm
+test. Keep the air unit cooled. Disarm promptly. Do not bypass arming
+checks. A startup logo can pass before the digital video link connects.
+
+WHAT CHANGES
+
+Each family has a complete Redline font, with the same flight lettering,
+icons, crosshair, four severity pages and selected logo on all four pages.
+The logo can appear on startup and on arm. It does not stay over your
+flight view. Betaflight controls item placement, telemetry, thresholds and
+which warning colour page it sends. DJI's own interface is separate.
+
+This pack assumes you already have working Betaflight OSD over MSP
+DisplayPort and a compatible VISOR Font Engine installation. These PNGs
+are read by the goggles. No O4 air-unit files or FC firmware are included.
+
+OFFLINE PREVIEW
+
+Open Flight-Preview.html in a desktop browser after extracting everything.
+Keep it beside the fonts folder. Select any logo, resolution and day/night
+combination. Try the arming timer, flight screen and battery warnings.
+The samples use the installed-format PNGs and simulated readings. The
+one-second preview button does not change the quad. A local photo or
+video can be used as the background. Nothing is uploaded.
+
+IF A FAMILY IS MISSING
+
+Check for a nested /fonts/fonts folder or a renamed file. Confirm the
+Betaflight and family switches and reopen Display to refresh the list.
+If you only want one design, copy all six PNGs sharing its family name.
+Keep the full extracted set together on your computer for the preview.
+
+    Mode    Grid     Tile       PNG dimensions     Logo area
+    SD      30x16    44x66      176x16896          1056x264
+    HD      53x20    36x54      144x13824           864x216
+    UHD     60x22    32x48      128x12288           768x192
+
+Auto in a filename means SD. Each file has four columns of 256 glyphs.
+All 30 PNGs have been checked digitally. Physical goggles testing is pending.
+
+VISOR Font Engine
+https://visor.technology/#wiki/plugins/font-engine
+
+Betaflight CLI
+https://betaflight.com/docs/wiki/guides/current/Cli

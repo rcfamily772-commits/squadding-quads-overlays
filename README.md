@@ -9,6 +9,8 @@
 
 ## Squadding Quads Tools
 
+[Preview and download SQ Redline for DJI O4 + VISOR](https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/redline/) · [Five font packs and installation guide](osd-fonts/redline/)
+
 [Open the complete Black Label software collection](https://rcfamily772-commits.github.io/squadding-quads-overlays/tools/): Pack Lottery, Wallpaper Shuffle, RF Doctor, LiPo Butler, OSD Studio, EdgeTX Test Bench OBS Glass Overlays and [SQ Radio Toolbox v1.0](https://rcfamily772-commits.github.io/squadding-quads-overlays/radio-toolbox/).
 
 
