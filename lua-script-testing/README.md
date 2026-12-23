@@ -6,11 +6,15 @@ Try an EdgeTX Lua tool or a full-screen widget in your browser. Open or drop a U
 
 ## Try the examples
 
-- **SQ ELRS** opens on the Jumper T22 DUO screen. Tap the dial to select the next sample packet rate. Switch between Black Label, Angry Karen and Full on Wild. The values follow you across all three designs. This demo requires 480 × 320 and uses simulated data only.
+- **SQ ELRS** opens on a neutral 480 × 320 colour display. Tap the dial to select the next sample packet rate. Switch between Black Label, Angry Karen and Full on Wild. The values follow you across all three designs. The three sample power levels (25, 50 and 100 mW) are for layout testing. This demo cannot bind receivers, read the RF module or set its power. Use the [official ExpressLRS tool](https://www.expresslrs.org/quick-start/transmitters/lua-howto/) to configure hardware.
 - **Link monitor** reads RSSI and link quality. Open Inputs and lower RQly to see the gauge respond.
 - **Button check** reports keys and tap coordinates. Try the wheel, PAGE or the arrow keys.
 - **Battery** is a full-screen widget. Change tx-voltage to test it.
 - **New script** gives you a small editable tool to build on.
+
+### Handset identification
+
+The browser and unknown targets display EdgeTX. On supported 480 × 320 radios the preview reads the firmware target from the second result of [getVersion()](https://luadoc.edgetx.org/latest/api-reference/system/get-version/). The label is a short firmware ID. It makes no assumptions about the module, radio edition or transmitter power.
 
 ## Controls
 

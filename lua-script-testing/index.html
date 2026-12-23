@@ -11,7 +11,7 @@
 <script defer src="files.js"></script>
 <script defer src="draw.js"></script>
 <script defer src="examples.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?display=2"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -56,8 +56,8 @@
 <div class="desk">
 <section class="panel radio" id="radio" aria-label="Radio simulator">
 <div class="bar">
-<label class="select radios"><span id="radioname">Jumper T22 DUO</span><svg><use href="#i-down"/></svg><select id="size" aria-label="Radio screen">
-<option value="480x320">Jumper T22 DUO · 480 × 320</option>
+<label class="select radios"><span id="radioname">Colour LCD</span><svg><use href="#i-down"/></svg><select id="size" aria-label="Radio screen">
+<option value="480x320">Colour LCD · 480 × 320</option>
 <option value="480x272">TX16S MkII · 480 × 272</option>
 <option value="320x240">V12 Max · 320 × 240</option>
 <option value="800x480">TX16S Mk3 · 800 × 480</option>
@@ -107,11 +107,11 @@
 </div>
 </section>
 </div>
-<footer><span><svg><use href="#i-lock"/></svg>Files run locally in your browser.</span><span id="foot">Simulated inputs only. No radio connection.</span><a href="SQ-ELRS-Preview.zip" download>ELRS demo ZIP <svg><use href="#i-save"/></svg></a></footer>
+<footer><span><svg><use href="#i-lock"/></svg>Files run locally in your browser.</span><span id="foot">Simulated inputs only. No radio connection.</span><a href="SQ-ELRS-Preview.zip?display=2" download>ELRS demo ZIP <svg><use href="#i-save"/></svg></a></footer>
 </main>
 <dialog id="guide"><form method="dialog"><button class="icon" aria-label="Close guide"><svg><use href="#i-close"/></svg></button></form>
 <h2>Testing a Lua script</h2>
-<p>Start with the ELRS preview. Tap the dial to change the packet rate, then try Angry Karen or Full on Wild. The three designs share the same sample values and require the 480 × 320 screen.</p>
+<p>The ELRS preview cannot bind receivers or change transmit power. The wattages are sample settings. Tap the dial to change the packet rate, then try Angry Karen or Full on Wild. The three designs share the same sample values and require the 480 × 320 screen.</p>
 <h3>Open and edit</h3><p>Open or drop a <code>.lua</code> file or a ZIP of scripts and images. Choose the entry file above the editor if your ZIP includes several scripts. Press <b>Run</b> to start your own file or apply edits. <b>Save Lua</b> downloads the current source only. Keep the images in your original ZIP.</p>
 <h3>Drive the simulator</h3><p>Use the arrow keys or scroll over the display for the wheel, Enter to select, Escape for RTN and Page Down for PAGE. Click or tap the display to send touch events. Pause to inspect a frame, then use Step to advance. Run restarts the script. Ctrl or Cmd + Enter runs from the editor.</p>
 <h3>What works in this version</h3><p>Lua 5.3 tools, basic full-screen widgets and plain scripts run via Fengari. Use Inputs for sample telemetry and sticks. Drawing, fonts and timing are approximations. The console shows printed output and errors.</p>

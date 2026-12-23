@@ -94,8 +94,8 @@ function reply({data}){
       active=true;frameKind=data.kind;$('kind').textContent=frameKind;
       state('running','Running');
       message('run',filename+' · '+frameKind+' · '+$('pixels').textContent,'ok');
-      if(design&&$('size').value!=='480x320')note('Choose Jumper T22 DUO for this 480 × 320 demo.');
-      else note('');
+      if(design&&$('size').value!=='480x320')note('Choose the 480 × 320 colour display for this demo.');
+      else note(design?'Preview only. No binding or transmitter power changes.':'');
     }
     if(design){
       const cmd=data.commands.find(row=>row[0]==='drawBitmap');
@@ -196,7 +196,7 @@ async function load(kind,file){
   try{
     let next;
     if(kind==='elrs'){
-      const response=await fetch('SQ-ELRS-Preview.zip');
+      const response=await fetch('SQ-ELRS-Preview.zip?display=2');
       if(!response.ok)throw Error('The ELRS pack did not load. Choose another example or open a local file.');
       next=await readPack(new File([await response.blob()],'SQ-ELRS-Preview.zip'));
     }else if(kind==='user')next=await readPack(file);
