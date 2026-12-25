@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Updated Lua Scripts ELRS | Squadding Quads</title>
   <meta name="theme-color" content="#0e1212">
-  <meta name="description" content="Get Angry Karen, Black Label, Full on Wild and Wild West for ExpressLRS on EdgeTX. Preview all four SQ Lua scripts and read the installation and bench checks before flying.">
+  <meta name="description" content="Get Grand Theft FPV, Wild West, Angry Karen, Black Label and Full on Wild for ExpressLRS on EdgeTX. Preview all five SQ Lua scripts and read the installation and bench checks before flying.">
   <link rel="canonical" href="https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/">
   <meta property="og:title" content="Updated Lua Scripts ELRS | Squadding Quads">
-  <meta property="og:description" content="Four ExpressLRS menus for EdgeTX. Preview Angry Karen, Black Label, Full on Wild and Wild West. Test it before you send it!">
+  <meta property="og:description" content="Five ExpressLRS menus for EdgeTX. Preview Grand Theft FPV, Wild West, Angry Karen, Black Label and Full on Wild. Test it before you send it!">
   <meta property="og:url" content="https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/">
-  <meta property="og:image" content="https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/TOOLS/SQART/4-800x480.png">
-  <meta property="og:image:alt" content="Wild West ExpressLRS menu with a cowboy at sunset">
-  <link rel="stylesheet" href="style.css?v=012">
-  <script src="preview.js?v=012" defer></script>
+  <meta property="og:image" content="https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/TOOLS/SQART/5-800x480.png">
+  <meta property="og:image:alt" content="Grand Theft FPV menu with a racing quad and a getaway car at sunset">
+  <link rel="stylesheet" href="style.css?v=013">
+  <script src="preview.js?v=013" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -24,9 +24,9 @@
     <main>
       <section class="intro" aria-labelledby="title">
         <div class="headline">
-          <div class="eyebrow">EDGETX <span>/</span> EXPRESSLRS <span>/</span> v0.1.2 BETA</div>
+          <div class="eyebrow">EDGETX <span>/</span> EXPRESSLRS <span>/</span> v0.1.3 BETA</div>
           <h1 id="title">Updated Lua<br>Scripts <em>ELRS</em></h1>
-          <p>Wild West joins the line-up. All four menus control packet rate, power, telemetry, model match and binding.</p>
+          <p>Grand Theft FPV brings a GTA VI-inspired sunset chase to your radio. All five menus control packet rate, power, telemetry, model match and binding.</p>
         </div>
         <figure aria-labelledby="viewname">
           <div class="viewbar">
@@ -41,7 +41,7 @@
           </div>
           <div class="stage">
             <div class="bezel">
-              <img id="art" src="TOOLS/SQART/4-480x320.png" width="480" height="320" alt="Wild West menu with a cowboy saying “Go ahead. Bind the drone. Make my day.”" fetchpriority="high">
+              <img id="art" src="TOOLS/SQART/5-480x320.png" width="480" height="320" alt="Grand Theft FPV menu with a racing quad flying above a turquoise getaway car at sunset" fetchpriority="high">
               <svg id="values" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 480 320" preserveAspectRatio="none"></svg>
             </div>
           </div>
@@ -49,14 +49,15 @@
             <button type="button" data-theme="2" aria-pressed="false" disabled>Angry Karen</button>
             <button type="button" data-theme="1" aria-pressed="false" disabled>Black Label</button>
             <button type="button" data-theme="3" aria-pressed="false" disabled>Full on Wild</button>
-            <button type="button" data-theme="4" aria-pressed="true" disabled>Wild West</button>
+            <button type="button" data-theme="4" aria-pressed="false" disabled>Wild West</button>
+            <button type="button" data-theme="5" aria-pressed="true" disabled>Grand Theft FPV</button>
           </div>
           <div class="voice" id="voice">
-            <div><b>Wild West · Bind prompt</b><q>Go ahead. Bind the drone. Make my day.</q></div>
-            <audio preload="none" controls aria-label="Preview the Wild West Bind line" src="TOOLS/SQART/west.wav"><a href="TOOLS/SQART/west.wav">Play the Bind line</a></audio>
+            <div><b id="voice-title">Grand Theft FPV · Bind prompt</b><q id="voice-quote">Bind the drone. We’ve got company.</q></div>
+            <audio preload="none" controls aria-label="Preview the Grand Theft FPV Bind line" src="TOOLS/SQART/vice.wav">Listen to the <a id="voice-file" href="TOOLS/SQART/vice.wav">Bind line</a>.</audio>
           </div>
-          <noscript><p>More artwork · <a href="TOOLS/SQART/2-480x320.png">Angry Karen</a> · <a href="TOOLS/SQART/1-480x320.png">Black Label</a> · <a href="TOOLS/SQART/3-480x320.png">Full on Wild</a></p></noscript>
-          <figcaption><span id="current" aria-live="polite">ELWest.lua</span> <span id="caption">Sample values only</span></figcaption>
+          <noscript><p>More artwork · <a href="TOOLS/SQART/2-480x320.png">Angry Karen</a> · <a href="TOOLS/SQART/1-480x320.png">Black Label</a> · <a href="TOOLS/SQART/3-480x320.png">Full on Wild</a> · <a href="TOOLS/SQART/4-480x320.png">Wild West</a></p></noscript>
+          <figcaption><span id="current" aria-live="polite">ELVice.lua</span> <span id="caption">Sample values only</span></figcaption>
         </figure>
         <div class="get">
           <aside class="warning" aria-labelledby="caution">
@@ -65,11 +66,14 @@
             <p><strong>Use at your own risk.</strong> To the fullest extent permitted by law, Squadding Quads provides these scripts <strong>without warranty</strong> and <strong>accepts no liability</strong> for loss, damage or injury arising from their use.</p>
           </aside>
           <div class="actions">
-            <a class="download" download href="SQ-ExpressLRS-v0.1.2-TOOLS.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download all four</a>
-            <a class="download solo" download href="SQ-Wild-West-v0.1.2-TOOLS.zip">Wild West only</a>
+            <a class="download" download href="SQ-ExpressLRS-v0.1.3-TOOLS.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download all five</a>
+            <a class="download solo" download href="SQ-Grand-Theft-FPV-v0.1.3-TOOLS.zip">Grand Theft FPV only</a>
+          </div>
+          <div class="fileinfo">All five · 4.51 MB ZIP &nbsp; / &nbsp; Grand Theft FPV · 1.06 MB ZIP</div>
+          <div class="more">
+            <a download href="SQ-Wild-West-v0.1.3-TOOLS.zip">Wild West only · 978 KB</a>
             <a class="anchor" href="#install">How to install <span aria-hidden="true">↓</span></a>
           </div>
-          <div class="fileinfo">All four · 3.46 MB ZIP &nbsp; / &nbsp; Wild West · 978 KB ZIP</div>
         </div>
       </section>
       <section class="guide" id="install" aria-labelledby="installation">
@@ -78,19 +82,19 @@
           <h2 id="installation">How to install</h2>
           <p>For EdgeTX 2.12.1 or later in the 2.12 series, or EdgeTX 3.x, with ExpressLRS TX 3.5.4+ and a model set up for CRSF.</p>
           <p>Bench beta. Checks used simulated hardware. Verify every setting on your own equipment and never make changes in flight.</p>
-          <p>In Wild West, opening <b>Bind</b> plays the cowboy line. You still need to confirm to start binding. Leave <code>west.wav</code> off the radio for silent operation.</p>
-          <a href="TOOLS/SQART/INSTALL.txt">Full installation notes</a> · <a href="TOOLS/SQART/WEST.txt">Wild West guide</a>
+          <p>Grand Theft FPV and Wild West each play a voice line when you open <b>Bind</b>. Confirm separately to start binding. Leave <code>vice.wav</code> or <code>west.wav</code> off the radio to mute that design.</p>
+          <a href="TOOLS/SQART/INSTALL.txt">Full installation notes</a> · <a href="TOOLS/SQART/VICE.txt">Grand Theft FPV guide</a> · <a href="TOOLS/SQART/WEST.txt">Wild West guide</a>
         </div>
         <ol>
           <li><h3>Back up your radio</h3><p>Connect by USB and open the drive containing <code>SCRIPTS</code> and <code>MODELS</code>. Keep your official ExpressLRS tool installed.</p></li>
-          <li><h3>Copy the contents of the ZIP</h3><p>Copy the Lua files and <code>SQART</code> directly into <code>/SCRIPTS/TOOLS/</code>. If you chose Wild West only, copy <code>ELWest.lua</code> and merge <code>SQART</code> with any existing folder. Keep the other images.</p>
-            <dl><dt>Angry Karen</dt><dd>ELKaren.lua</dd><dt>Black Label</dt><dd>ELBlack.lua</dd><dt>Full on Wild</dt><dd>ELWild.lua</dd><dt>Wild West</dt><dd>ELWest.lua</dd><dt>Artwork, voice and notes</dt><dd>SQART/</dd></dl></li>
-          <li><h3>Open your menu</h3><p>Safely eject, disconnect and restart the radio. Go to <b>SYS → Tools</b> and open your preferred SQ script. Choose <b>SQ Wild West</b> for the cowboy. The full pack lets you cycle all four designs using <b>Theme</b> in any launcher.</p></li>
+          <li><h3>Copy the contents of the ZIP</h3><p>Copy the Lua files and <code>SQART</code> directly into <code>/SCRIPTS/TOOLS/</code>. For a single design, copy its Lua file and merge <code>SQART</code> into the existing folder. Keep the other images.</p>
+            <dl><dt>Angry Karen</dt><dd>ELKaren.lua</dd><dt>Black Label</dt><dd>ELBlack.lua</dd><dt>Full on Wild</dt><dd>ELWild.lua</dd><dt>Wild West</dt><dd>ELWest.lua</dd><dt>Grand Theft FPV</dt><dd>ELVice.lua</dd><dt>Artwork, voices and notes</dt><dd>SQART/</dd></dl></li>
+          <li><h3>Open your menu</h3><p>Safely eject, disconnect and restart the radio. Go to <b>SYS → Tools</b> and open your preferred SQ script. Choose <b>SQ GrandTheftFPV</b> for the chase or <b>SQ Wild West</b> for the cowboy. With the full pack, select <b>Theme</b> in any launcher to cycle through all five.</p></li>
           <li><h3>Check before you fly</h3><p>With props off and CH5 low, compare the displayed values with the <a href="https://www.expresslrs.org/quick-start/transmitters/lua-howto/">official ExpressLRS tool</a>. After a change, power cycle and verify the settings, receiver link, channel response, failsafe and range. If anything looks wrong, keep it grounded.</p></li>
         </ol>
       </section>
       <section class="resources" aria-label="Software details">
-        <div><strong>SQ ExpressLRS v0.1.2</strong><p>Independent Squadding Quads release based on <a href="https://github.com/ExpressLRS/Lua/tree/v1.2.0">ExpressLRS/Lua v1.2.0</a>.</p></div>
+        <div><strong>SQ ExpressLRS v0.1.3</strong><p>Independent Squadding Quads release based on <a href="https://github.com/ExpressLRS/Lua/tree/v1.2.0">ExpressLRS/Lua v1.2.0</a>. Grand Theft FPV is an unofficial fan design with original artwork and voice acting.</p></div>
         <nav aria-label="Release files"><a href="https://github.com/rcfamily772-commits/squadding-quads-overlays/tree/main/updated-lua-scripts-elrs/TOOLS">Source files</a><a href="TOOLS/SQART/NOTES.txt">Release notes</a><a href="TOOLS/SQART/LICENSE.txt">GPL-3.0</a><a href="SHA256SUMS.txt">SHA-256</a></nav>
       </section>
     </main>

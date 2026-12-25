@@ -34,8 +34,8 @@ select{border:1px solid #50584f;border-radius:6px;background:#1e2522;color:var(-
 .stage.portrait .bezel{width:43%}
 #art{width:100%;height:auto;display:block}
 #values{position:absolute;inset:0;width:100%;height:100%;stroke:none;pointer-events:none}
-.switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 12px}
-.switch button{font-size:clamp(12px,1.15vw,15px);white-space:nowrap;background:#1b221f;border:1px solid #444e48;min-height:46px;padding:6px 2px;border-radius:7px;font-weight:650}
+.switch{display:grid;grid-template-columns:1.05fr 1fr 1.02fr .92fr 1.3fr;gap:5px;margin:18px 0 12px}
+.switch button{font-size:clamp(12px,1.01vw,13.5px);white-space:nowrap;background:#1b221f;border:1px solid #444e48;min-height:46px;padding:6px 2px;border-radius:7px;font-weight:650}
 .switch button:hover{border-color:var(--gold)}
 .switch button[aria-pressed="true"],.download{color:#101513;background:var(--gold);border-color:var(--gold)}
 figcaption,.fileinfo{color:#acb8b1;font-weight:400}
@@ -75,6 +75,8 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;m
 .download{padding:13px 16px}
 .download.solo{border:1px solid #977c4e;background:transparent;color:var(--gold);padding:12px 15px}
 .download.solo:hover{background:#3d3424;color:#fff}
+.more{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.more a{font-weight:600}
 @media(max-width:960px){
   .intro{column-gap:26px}
   .viewbar label{font-size:0;gap:0}
@@ -91,7 +93,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;m
   .headline p{font-size:16px}
   .guide{display:block;padding:36px 0}
   ol{margin-top:30px}
-  .switch button{font-size:clamp(12px,3.25vw,15px)}
+  .switch button{font-size:13px}
   .switch{gap:6px;margin:13px 0 8px}
   .viewbar{margin-bottom:10px}
   .warning h2{font-size:19px}
@@ -106,9 +108,12 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;m
   dl{padding:12px;font-size:13px;gap:6px}
   dd{font-size:13px}
 }
-@media(max-width:515px),(min-width:811px) and (max-width:940px){
+@media(max-width:570px),(min-width:811px) and (max-width:1090px){
   .switch{grid-template-columns:repeat(2,minmax(0,1fr))}
   .switch button{font-size:14px}
+  .switch button:last-child{grid-column:1/-1}
+  .more{justify-content:center;gap:8px 14px}
+  .fileinfo{text-align:center}
   .actions{display:grid;grid-template-columns:1fr;align-items:stretch;text-align:center}
   .actions .download{padding:12px;font-size:16px}
 }

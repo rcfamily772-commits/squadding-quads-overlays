@@ -1,4 +1,4 @@
-SQ WILD WEST   /   ExpressLRS 0.1.2   /   25 December 2026
+SQ WILD WEST   /   ExpressLRS 0.1.3   /   25 December 2026
 
 "Go ahead. Bind the drone. Make my day."
 
@@ -34,9 +34,9 @@ Tested with simulated hardware. Verify on your own radio.
 Leave west.wav off the radio to mute the line. The five-second cooldown
 prevents rapid repeats. The voice is an original character performance.
 
-The add-on works by itself. It leaves v0.1.1 launchers unchanged.
-Uninstalled designs use a list. To reach all four designs with Theme
-from every launcher, use the complete v0.1.2 ZIP instead.
+The add-on works by itself. It leaves older launchers unchanged.
+Uninstalled designs use a list. To reach all five designs with Theme
+from every launcher, use the complete v0.1.3 ZIP instead.
 
 GPL-3.0. See LICENSE.txt. Full source is in ELWest.lua. Squadding Quads
 supplies the interface and artwork. The CRSF code is adapted from

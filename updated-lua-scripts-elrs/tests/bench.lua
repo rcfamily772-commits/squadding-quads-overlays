@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0
 -- Host integration checks only. From updated-lua-scripts-elrs, run
 -- SQ_REAL_ART=1 lua5.3 tests/bench.lua TOOLS/*.lua
-local themes={"Black Label","Angry Karen","Full on Wild","Wild West"}
+local themes={"Black Label","Angry Karen","Full on Wild","Wild West","Grand Theft FPV"}
 local realArt=os.getenv("SQ_REAL_ART")
 local tracing=os.getenv("SQ_TRACE")
 local total=0
@@ -17,13 +17,18 @@ local function bytes(...)
   end
   return out
 end
-local START={ELBlack=1, ELKaren=2, ELWild=3, ELWest=4}
-local function check(file,w,h,mode,scenario)
+local START={ELBlack=1, ELKaren=2, ELWild=3, ELWest=4, ELVice=5}
+local voices={
+  [4]="/SCRIPTS/TOOLS/SQART/west.wav",
+  [5]="/SCRIPTS/TOOLS/SQART/vice.wav"
+}
+local function check(file,w,h,mode,scenario,target)
   local f=assert(io.open(file,"rb"))
   local header=f:read("*l")
   f:close()
   local initial=assert(START[file:match("([^/]+)%.lua$")])
-  expect(header=="-- TNS|SQ "..themes[initial].."|TNE",header)
+  local label=initial==5 and "SQ GrandTheftFPV" or "SQ "..themes[initial]
+  expect(#label<=16 and header=="-- TNS|"..label.."|TNE",header)
   local art=mode=="art"
   local mono=mode=="mono"
   local tick=0
@@ -37,16 +42,23 @@ local function check(file,w,h,mode,scenario)
   local cursor
   local refuse=false
   local plays={}
-  local expectedSound=initial==4
+  local expectedSound=voices[initial]
   playFile=nil
   if scenario~="noaudio" then
     function playFile(path,...)
-      expect(expectedSound and not armed and scenario~="hiddenbind","audio played outside enabled Wild West")
-      expect(path=="/SCRIPTS/TOOLS/SQART/west.wav","unexpected sound "..tostring(path))
-      expect(not plays[#plays] or (tick-plays[#plays])>=500,"under five seconds since last audio cue")
-      plays[#plays+1]=tick
+      -- The launcher uses pcall. Collect evidence here, assert outside it.
+      plays[#plays+1]={time=tick,path=path}
       if scenario=="noaudiofile" then error("simulated missing sound file") end
     end
+  end
+  local function checkAudio(previous)
+    if previous==#plays then return end
+    expect(#plays==previous+1,"multiple audio cues in a single frame")
+    local event=plays[#plays]
+    expect(expectedSound and not armed and scenario~="hiddenbind","unexpected audio while silent or locked")
+    expect(event.path==expectedSound,"unexpected sound "..tostring(event.path))
+    expect(previous==0 or event.time-plays[previous].time>=500,"under five seconds since last audio cue")
+    expect(screen[1]=="TX Bind","cue outside the TX Bind review")
   end
   local function emit(code,...)
     queue[#queue+1]={code,bytes(...)}
@@ -170,7 +182,9 @@ local function check(file,w,h,mode,scenario)
   local function dump() return table.concat(screen," | ").."  <"..tostring(shown)..">" end
   local function step(event,t,expected)
     tick=tick+5
+    local previous=#plays
     local code=mod.run(event or 0,t)
+    checkAudio(previous)
     if tracing then print("LCD",tick,event,dump()) end
     expect(code==(expected or 0),"run result "..tostring(code))
   end
@@ -184,7 +198,11 @@ local function check(file,w,h,mode,scenario)
       expect(shown==string.format("%d-%dx%d.png",index,w,h),"wrong or missing asset "..dump().." "..table.concat(attempts,","))
     else
       expect(not shown,"fallback used bitmap")
-      contains(themes[index])
+      -- The mono title fits floor(W / 6) - 1 characters, even if the
+      -- value column for an individual Theme row is narrower.
+      local title=themes[index]
+      if mono then title=title:sub(1,math.floor(w/6)-1) end
+      contains(title)
     end
   end
   local function checkWrites(s) expect(table.concat(writes,",")==s,"expected "..s.." got "..table.concat(writes,",")) end
@@ -207,36 +225,36 @@ local function check(file,w,h,mode,scenario)
     if w==480 and h==320 then contains("T22") end
   end
   expect(#plays==0,"unexpected audio on startup")
-  if scenario=="noaudiofile" then
-    if initial~=4 then
-      step(3)
-      for i=initial+1,4 do step(1) verifyTheme(i) end
-      nextKey()
+  if target then
+    -- Selecting either voiced design must work from any of the five
+    -- launchers. Move the focus to Theme and wrap as needed.
+    local current=initial
+    local function selectTheme(index)
+      while current~=index do
+        current=current%#themes+1
+        expectedSound=voices[current]
+        step(1)
+        verifyTheme(current)
+      end
     end
-    expectedSound=true
-    nextKey(5) step(1)
-    contains("TX Bind") expect(#plays==1,"expected playFile attempt") checkWrites("")
-    step(1) step() contains("Confirm?") checkWrites("5=1")
-    step(4) checkWrites("5=1,5=5")
-    return
-  end
-  if scenario=="audio" or scenario=="noaudio" then
+    step(3)
+    selectTheme(target)
+    expect(#plays==0,"cue while switching themes")
+    nextKey(6) -- Theme -> Bind
+    if scenario=="noaudiofile" then
+      step(1)
+      contains("TX Bind") expect(#plays==1,"expected playFile attempt") checkWrites("")
+      step(1) step() contains("Confirm?") checkWrites("5=1")
+      step(4) checkWrites("5=1,5=5")
+      return
+    end
     local wanted=0
     local function silent() expect(#plays==wanted,("cue count: wanted %d got %d at tick %d"):format(wanted,#plays,tick)) end
     local function cue()
-      if expectedSound and scenario~="noaudio" then wanted=wanted+1 end
+      if scenario~="noaudio" then wanted=wanted+1 end
       silent()
     end
-    -- Start by selecting the Western design from any launcher.
-    if initial~=4 then
-      nextKey(5) step(1) contains("TX Bind") silent() step(4)
-      nextKey(2)
-      for i=initial+1,4 do step(1) verifyTheme(i) end
-      nextKey()
-    end
-    expectedSound=true
-    silent()
-    nextKey(5) armed=true step(1) contains("Armed / CH5 high") silent()
+    armed=true step(1) contains("Armed / CH5 high") silent()
     step(4) armed=false step()
     step(1) contains("TX Bind") cue()
     -- A rejected double tap and repeated opens in the next 4.95 s must be quiet.
@@ -246,9 +264,17 @@ local function check(file,w,h,mode,scenario)
     step(4) idle(94) step(1) contains("TX Bind") silent()
     step(4) step(1) contains("TX Bind") cue()
     idle(105) silent() checkWrites("")
-    step(4) nextKey(2) expectedSound=false step(1) verifyTheme(1)
-    step(6,{x=w*0.16,y=h-8}) contains("TX Bind") silent() checkWrites("")
-    step(4)
+    step(4) nextKey(2)
+    -- After the cooldown the other voiced design must use its own WAV.
+    selectTheme(target==4 and 5 or 4)
+    step(6,{x=w*0.16,y=h-8}) contains("TX Bind") cue() checkWrites("")
+    step(4) idle(105) nextKey(2)
+    -- All three original designs remain silent, including after a switch.
+    for i=1,3 do
+      selectTheme(i)
+      step(6,{x=w*0.16,y=h-8}) contains("TX Bind") silent() checkWrites("")
+      step(4) nextKey(2)
+    end
     step(4,nil,2)
     return
   end
@@ -350,11 +376,11 @@ for _,file in ipairs(arg) do
   check(file,128,64,"mono")
   check(file,212,64,"mono")
   for _,s in ipairs({"nocr","oldradio","oldtx","hiddenbind"}) do check(file,480,320,"art",s) end
-  if #themes==4 then
-    check(file,480,320,"art","audio")
-    check(file,480,320,"art","noaudio")
-    check(file,480,320,"art","noaudiofile")
+  for _,target in ipairs({4,5}) do
+    check(file,480,320,"art","audio",target)
+    check(file,480,320,"art","noaudio",target)
+    check(file,480,320,"art","noaudiofile",target)
   end
-  print("PASS "..file.." (5 colour sizes, 2 fallback cases, 2 mono sizes, 4 rejection tests"..(#themes==4 and ", audio + missing API/file" or "").."; "..(total-before).." checks)")
+  print("PASS "..file.." (5 colour sizes, 2 fallback cases, 2 mono sizes, 4 rejection tests, 6 voice tests, "..(total-before).." checks)")
 end
 print("All checks passed using ".._VERSION..". Artwork: "..(realArt and "PNG header+dimensions" or "mocked")..". Hardware and RF are simulated.")

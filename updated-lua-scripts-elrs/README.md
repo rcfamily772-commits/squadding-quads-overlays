@@ -1,15 +1,15 @@
 # Updated Lua Scripts ELRS
 
-[Preview all four menus and see how to install them](https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/)
+[Preview all five menus and see how to install them](https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/)
 
 > [!CAUTION]
 > **Test it before you send it!** These scripts change real transmitter settings. Remove the props, disarm and test on the bench. Check binding, controls, failsafe and range on the ground before you fly. Never change settings in flight.
 >
 > **Use at your own risk.** To the fullest extent permitted by law, Squadding Quads provides these scripts **without warranty** and **accepts no liability** for loss, damage or injury arising from their use.
 
-## SQ ExpressLRS v0.1.2
+## SQ ExpressLRS v0.1.3
 
-[Download all four scripts and the artwork](https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/SQ-ExpressLRS-v0.1.2-TOOLS.zip) · [Wild West only](SQ-Wild-West-v0.1.2-TOOLS.zip) · [SHA-256](SHA256SUMS.txt)
+[Download all five scripts and the artwork](https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/SQ-ExpressLRS-v0.1.3-TOOLS.zip) · [Grand Theft FPV only](SQ-Grand-Theft-FPV-v0.1.3-TOOLS.zip) · [Wild West only](SQ-Wild-West-v0.1.3-TOOLS.zip) · [SHA-256](SHA256SUMS.txt)
 
 This independent bench beta targets EdgeTX 2.12.1 or later in the 2.12 series, or EdgeTX 3.x, with ExpressLRS TX 3.5.4+ and CRSF. Tests used simulated hardware. Verify operation on your own radio.
 
@@ -21,10 +21,13 @@ Back up your radio and keep the official ExpressLRS tool. Extract the contents o
 | SQ Black Label | [ELBlack.lua](TOOLS/ELBlack.lua) |
 | SQ Full on Wild | [ELWild.lua](TOOLS/ELWild.lua) |
 | SQ Wild West | [ELWest.lua](TOOLS/ELWest.lua) |
+| SQ GrandTheftFPV | [ELVice.lua](TOOLS/ELVice.lua) |
+
+**Grand Theft FPV** features an original GTA VI-inspired sunset chase. The getaway driver says [“Bind the drone. We’ve got company.”](TOOLS/SQART/vice.wav) at the TX Bind prompt. Omit `vice.wav` for silent operation. This is an independent fan design.
 
 **Wild West** plays [“Go ahead. Bind the drone. Make my day.”](TOOLS/SQART/west.wav) when you open the TX Bind prompt. You must confirm separately to send a command. Omit `west.wav` for silent operation.
 
-Already running v0.1.1? The [Wild West add-on](TOOLS/SQART/WEST.txt) adds `ELWest.lua` and its assets. Merge the `SQART` folders to keep existing artwork. Use the full pack to get four-way theme switching in the older launchers too.
+Already running a previous version? Choose the [Grand Theft FPV](TOOLS/SQART/VICE.txt) or [Wild West](TOOLS/SQART/WEST.txt) add-on and merge the `SQART` folders to keep existing artwork. Each add-on includes one launcher and one design. Install the full package to get five-way theme switching from every launcher.
 
 Each file opens in the named design. Select **Theme** to change the look for the current session. The artwork covers 320 × 240, 320 × 480, 480 × 272, 480 × 320 and 800 × 480 screens.
 

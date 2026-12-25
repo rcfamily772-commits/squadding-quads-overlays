@@ -9,7 +9,7 @@
 
 ## Squadding Quads Tools
 
-[Updated Lua Scripts ELRS](https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/) · Angry Karen, Black Label, Full on Wild and Wild West for EdgeTX. Read the bench checks before use.
+[Updated Lua Scripts ELRS](https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/) · Grand Theft FPV, Wild West, Angry Karen, Black Label and Full on Wild for EdgeTX. Read the bench checks before use.
 
 [Preview and download SQ Redline for DJI O4 + VISOR](https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/redline/) · [Five font packs and installation guide](osd-fonts/redline/)
 
