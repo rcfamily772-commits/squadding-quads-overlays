@@ -1,0 +1,36 @@
+SQ ExpressLRS 0.1.1   /   independent bench beta   /   24 December 2026
+
+This is a Tools-folder package for EdgeTX. The original 0.1.0 ZIP was
+a storage-root package. Extracting the old archive inside TOOLS resulted
+in /SCRIPTS/TOOLS/SCRIPTS/TOOLS and no discoverable entries in testing.
+
+New in 0.1.1
+• Three standalone .lua files, each with the complete device and UI code.
+• Fresh filenames prevent old same-name bytecode from taking precedence.
+• Artwork in the adjacent SQART folder, with lookup of the two earlier
+  locations and a built-in list view when artwork is unavailable.
+• The ZIP root contains the four items to put directly in SCRIPTS/TOOLS.
+
+Checks performed
+• Used the EdgeTX Tools discovery and name-reading C++ functions with host
+  file calls. v3.0.0-rc1 and v3.0.0-rc2 colour builds showed exactly three
+  entries at a simulated T22 screen width of 480. An empty list remained
+  cached after the path was fixed until the cache was cleared.
+• Ran interface tests using a simulated module, with 480x320, 480x272,
+  320x240, 320x480 and 800x480 artwork, plus list fallbacks. Tested launch
+  from source with host builds of the EdgeTX Lua VM, mocked LCD and CRSF
+  replies. Selection and readback of simulated power options, TX Bind and
+  cancellation were exercised without a physical transmitter.
+• Hardware discovery, RF behaviour, pairing, fonts, memory use and the
+  display on individual radios still need physical verification.
+
+The bundled scripts use GPL-3.0 software. See LICENSE.txt. All source is
+present inside the three Lua files. No separate dependencies are required.
+The CRSF codec, session and helpers are adapted from ExpressLRS/Lua 1.2.0
+by the ExpressLRS contributors, commit 7502ed21fce55e4c8bdd9800d5f8c9dc04386f0f.
+Local module factories replace file imports, and the simulator hook has
+been removed. Squadding Quads supplies the UI, art and controls.
+https://github.com/ExpressLRS/Lua/tree/v1.2.0/src/SCRIPTS/ELRS
+https://www.expresslrs.org/quick-start/transmitters/lua-howto/
+https://github.com/EdgeTX/edgetx/blob/v3.0.0-rc2/radio/src/gui/colorlcd/radio/radio_tools.cpp
+https://github.com/EdgeTX/edgetx/blob/v3.0.0-rc2/radio/src/lua/interface.cpp

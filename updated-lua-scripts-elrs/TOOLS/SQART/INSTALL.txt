@@ -1,0 +1,70 @@
+SQ EXPRESSLRS    /    0.1.1    /    24 December 2026
+BLACK LABEL   •   ANGRY KAREN   •   FULL ON WILD
+
+TEST IT BEFORE YOU SEND IT!
+
+These scripts can change real transmitter settings. Remove the props and
+keep the model disarmed. Check the settings in the official ExpressLRS
+tool, then verify binding, control response, failsafe and range on the
+ground. If anything looks wrong, do not fly.
+
+Use at your own risk. To the fullest extent permitted by law, Squadding
+Quads provides these scripts without warranty and accepts no liability
+for loss, damage or injury arising from their use.
+
+JUMPER T22 WITH EDGETX MILKY WAY
+
+1. Back up your radio storage. Use the T22's USB storage drive that
+   already contains SCRIPTS, MODELS and the normal ExpressLRS tool.
+2. Open SCRIPTS, then TOOLS. Extract the contents of this ZIP directly
+   there. If your computer or phone made a containing folder, open it
+   and copy the four items inside. The final paths must include
+
+   /SCRIPTS/TOOLS/ELBlack.lua            SQ Black Label
+   /SCRIPTS/TOOLS/ELKaren.lua            SQ Angry Karen
+   /SCRIPTS/TOOLS/ELWild.lua             SQ Full on Wild
+   /SCRIPTS/TOOLS/SQART/1-480x320.png    one of the 15 supplied images
+
+   Keep the whole SQART folder intact. Each .lua contains its own code.
+   With no matching image the settings remain available as a list.
+3. Safely eject, unplug USB, then turn the radio fully off and on.
+   Open SYS / Radio settings, then Tools. Scroll to the SQ entries.
+   These tools run from the radio's Tools page. The model's Lua Scripts
+   mixer list and telemetry menus serve other types of scripts.
+4. If necessary, open the radio's file browser. Under SCRIPTS, TOOLS,
+   select ELBlack.lua and choose Execute. If you see only a ZIP, another
+   SCRIPTS folder or the name of the download, move the four items up.
+   Check for a hidden extra .txt extension and hidden/system attributes.
+   If Execute gives an error, record the exact message and firmware build.
+
+UPGRADING FROM 0.1.0
+
+This build has new filenames and no precompiled files. EdgeTX can generate
+its own .luac cache. The old files can stay until the new ones are verified.
+The older menu entries were called SQ ELRS Black, SQ ELRS Karen and SQ ELRS
+Wild. To avoid duplicate tools, move only the old SQBlack, SQKaren and SQWild
+.lua and .luac files out of TOOLS into a backup on your computer. Keep the
+official ExpressLRS tool and unrelated folders intact.
+
+BENCH USE
+
+This beta sends real configuration commands. Use an ELRS 3.5.4+ transmitter
+and a model with CRSF configured. No reflash is needed for the menu fix.
+Remove propellers, keep CH5 low and disarm the model. Fit the correct
+transmitter antenna before power-up. Never change settings in flight.
+
+Compare the displayed values with the official tool before changing them.
+Start with a supported low setting and check its readback. Confirm any
+change independently and stay within local limits. Max Power is a configured
+ceiling when Dynamic is enabled. Actual RF output has not been measured.
+
+Use touch or the dial. ENT opens a setting, ENT reviews the proposed value,
+then ENT writes it. RTN backs out. A command such as TX Bind has its own
+confirmation. Verify pairing on the intended receiver after a power cycle.
+A command ending does not establish pairing. Check the link, channel response,
+failsafe and range on the ground before any flight.
+
+All settings opens device-supplied menus. Theme cycles through all three
+appearances for this session. Each launcher starts with its own theme.
+The radio label uses the EdgeTX target ID when present. The module name
+and available configuration options are obtained via CRSF.

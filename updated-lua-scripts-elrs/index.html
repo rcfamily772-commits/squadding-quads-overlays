@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Updated Lua Scripts ELRS | Squadding Quads</title>
+  <meta name="theme-color" content="#0e1212">
+  <meta name="description" content="Get Angry Karen, Black Label and Full on Wild for ExpressLRS on EdgeTX. Preview all three SQ Lua scripts and read the installation and bench checks before flying.">
+  <link rel="canonical" href="https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/">
+  <meta property="og:title" content="Updated Lua Scripts ELRS | Squadding Quads">
+  <meta property="og:description" content="Three ExpressLRS menus for EdgeTX. Preview Angry Karen, Black Label and Full on Wild. Test it before you send it!">
+  <meta property="og:url" content="https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/">
+  <meta property="og:image" content="https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/TOOLS/SQART/2-800x480.png">
+  <meta property="og:image:alt" content="Angry Karen's red and yellow ExpressLRS menu artwork">
+  <link rel="stylesheet" href="style.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="../tools/"><span>SQ</span><b>Squadding Quads<small>Software collection</small></b></a>
+      <nav aria-label="Main"><a href="../tools/">All tools</a><a href="https://github.com/rcfamily772-commits/squadding-quads-overlays/tree/main/updated-lua-scripts-elrs">GitHub</a></nav>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div class="headline">
+          <div class="eyebrow">EDGETX <span>/</span> EXPRESSLRS <span>/</span> v0.1.1 BETA</div>
+          <h1 id="title">Updated Lua<br>Scripts <em>ELRS</em></h1>
+          <p>Choose your look. All three menus control packet rate, power, telemetry, model match and binding.</p>
+        </div>
+        <figure aria-labelledby="viewname">
+          <div class="viewbar">
+            <span id="viewname">Menu preview</span>
+            <label>Screen size<select id="display" aria-label="Preview screen size" disabled>
+              <option value="480x320">480 × 320</option>
+              <option value="480x272">480 × 272</option>
+              <option value="320x240">320 × 240</option>
+              <option value="320x480">320 × 480</option>
+              <option value="800x480">800 × 480</option>
+            </select></label>
+          </div>
+          <div class="stage">
+            <div class="bezel">
+              <img id="art" src="TOOLS/SQART/2-480x320.png" width="480" height="320" alt="Angry Karen menu in red and yellow comic book artwork" fetchpriority="high">
+              <svg id="values" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 480 320" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+          <div class="switch" role="group" aria-label="Choose preview">
+            <button type="button" data-theme="2" aria-pressed="true" disabled>Angry Karen</button>
+            <button type="button" data-theme="1" aria-pressed="false" disabled>Black Label</button>
+            <button type="button" data-theme="3" aria-pressed="false" disabled>Full on Wild</button>
+          </div>
+          <figcaption><span id="current" aria-live="polite">ELKaren.lua</span> <span id="caption">Sample values only</span></figcaption>
+          <noscript><p>View the <a href="TOOLS/SQART/1-480x320.png">Black Label</a> and <a href="TOOLS/SQART/3-480x320.png">Full on Wild</a> artwork.</p></noscript>
+        </figure>
+        <div class="get">
+          <aside class="warning" aria-labelledby="caution">
+            <h2 id="caution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 4a1.84 1.84 0 0 1 3.2 0l8 14a1.86 1.86 0 0 1-1.6 2.8H4A1.86 1.86 0 0 1 2.4 18Z"/><path d="M12 9v4m0 3.6v.1"/></svg>Test it before you send it!</h2>
+            <p>These scripts can change real transmitter settings. Remove the props, disarm and test on the bench. Check binding, controls, failsafe and range on the ground before flying.</p>
+            <p><strong>Use at your own risk.</strong> To the fullest extent permitted by law, Squadding Quads provides these scripts <strong>without warranty</strong> and <strong>accepts no liability</strong> for loss, damage or injury arising from their use.</p>
+          </aside>
+          <div class="actions">
+            <a class="download" download href="SQ-ExpressLRS-v0.1.1-TOOLS.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download all three</a>
+            <a class="anchor" href="#install">How to install <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="fileinfo">ZIP · 2.49 MB · 3 Lua files + shared SQART folder</div>
+        </div>
+      </section>
+      <section class="guide" id="install" aria-labelledby="installation">
+        <div>
+          <div class="eyebrow">RADIO SETUP</div>
+          <h2 id="installation">How to install</h2>
+          <p>For EdgeTX 2.12.1 or later in the 2.12 series, or EdgeTX 3.x, with ExpressLRS TX 3.5.4+ and a model set up for CRSF.</p>
+          <p>Bench beta. Checks used simulated hardware. Verify every setting on your own equipment and never make changes in flight.</p>
+          <a href="TOOLS/SQART/INSTALL.txt">Full installation notes</a>
+        </div>
+        <ol>
+          <li><h3>Back up your radio</h3><p>Connect by USB and open the drive containing <code>SCRIPTS</code> and <code>MODELS</code>. Keep your official ExpressLRS tool installed.</p></li>
+          <li><h3>Copy the contents of the ZIP</h3><p>Put the three Lua files and the whole <code>SQART</code> folder directly inside <code>/SCRIPTS/TOOLS/</code>. Avoid adding an extra folder around them.</p>
+            <dl><dt>Angry Karen</dt><dd>ELKaren.lua</dd><dt>Black Label</dt><dd>ELBlack.lua</dd><dt>Full on Wild</dt><dd>ELWild.lua</dd><dt>Artwork and notes</dt><dd>SQART/</dd></dl></li>
+          <li><h3>Open your menu</h3><p>Safely eject, disconnect and restart the radio. Go to <b>SYS → Tools</b> and open your preferred SQ script. Select <b>Theme</b> to switch designs for this session.</p></li>
+          <li><h3>Check before you fly</h3><p>With props off and CH5 low, compare the displayed values with the <a href="https://www.expresslrs.org/quick-start/transmitters/lua-howto/">official ExpressLRS tool</a>. After a change, power cycle and verify the settings, receiver link, channel response, failsafe and range. If anything looks wrong, keep it grounded.</p></li>
+        </ol>
+      </section>
+      <section class="resources" aria-label="Software details">
+        <div><strong>SQ ExpressLRS v0.1.1</strong><p>Independent Squadding Quads release based on <a href="https://github.com/ExpressLRS/Lua/tree/v1.2.0">ExpressLRS/Lua v1.2.0</a>.</p></div>
+        <nav aria-label="Release files"><a href="https://github.com/rcfamily772-commits/squadding-quads-overlays/tree/main/updated-lua-scripts-elrs/TOOLS">Source files</a><a href="TOOLS/SQART/NOTES.txt">Release notes</a><a href="TOOLS/SQART/LICENSE.txt">GPL-3.0</a><a href="SHA256SUMS.txt">SHA-256</a></nav>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
