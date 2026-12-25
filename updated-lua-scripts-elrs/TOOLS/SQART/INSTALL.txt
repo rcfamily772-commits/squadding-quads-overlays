@@ -1,5 +1,5 @@
-SQ EXPRESSLRS    /    0.1.1    /    24 December 2026
-BLACK LABEL   •   ANGRY KAREN   •   FULL ON WILD
+SQ EXPRESSLRS    /    0.1.2    /    25 December 2026
+BLACK LABEL   •   ANGRY KAREN   •   FULL ON WILD   •   WILD WEST
 
 TEST IT BEFORE YOU SEND IT!
 
@@ -18,12 +18,14 @@ JUMPER T22 WITH EDGETX MILKY WAY
    already contains SCRIPTS, MODELS and the normal ExpressLRS tool.
 2. Open SCRIPTS, then TOOLS. Extract the contents of this ZIP directly
    there. If your computer or phone made a containing folder, open it
-   and copy the four items inside. The final paths must include
+   and copy the five items inside. The final paths must include
 
    /SCRIPTS/TOOLS/ELBlack.lua            SQ Black Label
    /SCRIPTS/TOOLS/ELKaren.lua            SQ Angry Karen
    /SCRIPTS/TOOLS/ELWild.lua             SQ Full on Wild
-   /SCRIPTS/TOOLS/SQART/1-480x320.png    one of the 15 supplied images
+   /SCRIPTS/TOOLS/ELWest.lua             SQ Wild West
+   /SCRIPTS/TOOLS/SQART/1-480x320.png    one of the 20 supplied images
+   /SCRIPTS/TOOLS/SQART/west.wav        optional Western voice
 
    Keep the whole SQART folder intact. Each .lua contains its own code.
    With no matching image the settings remain available as a list.
@@ -33,13 +35,22 @@ JUMPER T22 WITH EDGETX MILKY WAY
    mixer list and telemetry menus serve other types of scripts.
 4. If necessary, open the radio's file browser. Under SCRIPTS, TOOLS,
    select ELBlack.lua and choose Execute. If you see only a ZIP, another
-   SCRIPTS folder or the name of the download, move the four items up.
+   SCRIPTS folder or the name of the download, move the five items up.
    Check for a hidden extra .txt extension and hidden/system attributes.
    If Execute gives an error, record the exact message and firmware build.
 
+UPGRADING FROM 0.1.1
+
+Back up the previous files. For all four themes in every launcher, copy
+the four .lua files and merge SQART with the installed folder. If a menu
+still cycles three designs, move the old matching ELBlack.luac, ELKaren.luac
+and ELWild.luac caches to your backup and restart. Keep unrelated files.
+
+The Wild West add-on installs only ELWest.lua and its assets. See WEST.txt.
+
 UPGRADING FROM 0.1.0
 
-This build has new filenames and no precompiled files. EdgeTX can generate
+The 0.1.1 release introduced new filenames. EdgeTX can generate
 its own .luac cache. The old files can stay until the new ones are verified.
 The older menu entries were called SQ ELRS Black, SQ ELRS Karen and SQ ELRS
 Wild. To avoid duplicate tools, move only the old SQBlack, SQKaren and SQWild
@@ -49,7 +60,7 @@ official ExpressLRS tool and unrelated folders intact.
 BENCH USE
 
 This beta sends real configuration commands. Use an ELRS 3.5.4+ transmitter
-and a model with CRSF configured. No reflash is needed for the menu fix.
+and a model with CRSF configured.
 Remove propellers, keep CH5 low and disarm the model. Fit the correct
 transmitter antenna before power-up. Never change settings in flight.
 
@@ -64,7 +75,10 @@ confirmation. Verify pairing on the intended receiver after a power cycle.
 A command ending does not establish pairing. Check the link, channel response,
 failsafe and range on the ground before any flight.
 
-All settings opens device-supplied menus. Theme cycles through all three
+All settings opens device-supplied menus. Theme cycles through all four
 appearances for this session. Each launcher starts with its own theme.
 The radio label uses the EdgeTX target ID when present. The module name
 and available configuration options are obtained via CRSF.
+
+In Wild West the optional voice plays when the TX Bind prompt opens.
+Leave west.wav off the radio for silent operation. See WEST.txt.

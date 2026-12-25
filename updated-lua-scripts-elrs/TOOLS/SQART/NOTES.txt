@@ -1,31 +1,29 @@
-SQ ExpressLRS 0.1.1   /   independent bench beta   /   24 December 2026
+SQ ExpressLRS 0.1.2   /   independent bench beta   /   25 December 2026
 
-This is a Tools-folder package for EdgeTX. The original 0.1.0 ZIP was
-a storage-root package. Extracting the old archive inside TOOLS resulted
-in /SCRIPTS/TOOLS/SCRIPTS/TOOLS and no discoverable entries in testing.
+New in 0.1.2
+• SQ Wild West joins Black Label, Angry Karen and Full on Wild.
+• Each launcher has its own startup theme. Theme cycles all four.
+• Wild West has five screen layouts and matching lists and dialogs.
+• The optional west.wav plays at the TX Bind prompt in Wild West only.
+  It honours the radio's WAV volume. Opening the prompt sends no Bind
+  command. The other designs are silent.
+• The ExpressLRS codec and radio session are unchanged from 0.1.1.
 
-New in 0.1.1
-• Three standalone .lua files, each with the complete device and UI code.
-• Fresh filenames prevent old same-name bytecode from taking precedence.
-• Artwork in the adjacent SQART folder, with lookup of the two earlier
-  locations and a built-in list view when artwork is unavailable.
-• The ZIP root contains the four items to put directly in SCRIPTS/TOOLS.
+Checks for 0.1.2
+• Host Lua 5.3 with simulated EdgeTX inputs, LCD and CRSF module replies.
+• All four launchers, five colour sizes, 128x64 and 212x64 lists,
+  missing and incorrect artwork, button and touch navigation.
+• TX discovery, multi-chunk fields, power edit and readback, TX Bind
+  confirmation and cancellation, CH5 lockout, stale status, recovery,
+  optional audio callback and cooldown.
+• Verify hardware, pairing, RF, memory, playback and display on the bench.
+  The website uses sample values and cannot configure a transmitter.
 
-Checks performed
-• Used the EdgeTX Tools discovery and name-reading C++ functions with host
-  file calls. v3.0.0-rc1 and v3.0.0-rc2 colour builds showed exactly three
-  entries at a simulated T22 screen width of 480. An empty list remained
-  cached after the path was fixed until the cache was cleared.
-• Ran interface tests using a simulated module, with 480x320, 480x272,
-  320x240, 320x480 and 800x480 artwork, plus list fallbacks. Tested launch
-  from source with host builds of the EdgeTX Lua VM, mocked LCD and CRSF
-  replies. Selection and readback of simulated power options, TX Bind and
-  cancellation were exercised without a physical transmitter.
-• Hardware discovery, RF behaviour, pairing, fonts, memory use and the
-  display on individual radios still need physical verification.
-
+Previous release
+0.1.1 introduced separate launchers, SQART artwork in TOOLS, and a list
+fallback. For the full installation, see INSTALL.txt.
 The bundled scripts use GPL-3.0 software. See LICENSE.txt. All source is
-present inside the three Lua files. No separate dependencies are required.
+present inside the four Lua files. No separate dependencies are required.
 The CRSF codec, session and helpers are adapted from ExpressLRS/Lua 1.2.0
 by the ExpressLRS contributors, commit 7502ed21fce55e4c8bdd9800d5f8c9dc04386f0f.
 Local module factories replace file imports, and the simulator hook has

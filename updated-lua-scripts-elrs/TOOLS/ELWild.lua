@@ -1,5 +1,5 @@
 -- TNS|SQ Full on Wild|TNE
--- SQ ExpressLRS v0.1.1 | 24 December 2026 | SPDX-License-Identifier: GPL-3.0
+-- SQ ExpressLRS v0.1.2 | 25 December 2026 | SPDX-License-Identifier: GPL-3.0
 -- Put this file in /SCRIPTS/TOOLS. The optional SQART folder goes alongside it.
 -- All code is included here. The program can send live CRSF configuration commands.
 -- Squadding Quads and ExpressLRS/Lua contributors. See SQART/LICENSE.txt.
@@ -1505,7 +1505,7 @@ return isSupported, REQUIRED_VERSIONS
 end
 
 local function make_radio(...)
--- SQ ExpressLRS 0.1.1 | GPL-3.0
+-- SQ ExpressLRS 0.1.2 | GPL-3.0
 -- Thin adapter for the upstream ExpressLRS/Lua v1.2.0 CRSF session.
 local crsf=make_crsf()
 local C=crsf.CONST
@@ -1842,14 +1842,20 @@ local function layout()
   black, white, alert = rgb(8,6,16), rgb(255,250,242), rgb(155,12,33)
   local gold, yellow = rgb(255,205,121), rgb(255,226,15)
   local pink, cyan, lime = rgb(255,77,189), rgb(41,247,255), rgb(223,255,33)
-  accent = theme == 1 and gold or theme == 2 and yellow or cyan
+  accent = theme == 1 and gold or theme == 2 and yellow or theme == 4 and rgb(255,193,68) or cyan
   local foot = tall and 435 or 279
   for j=0,2 do box(6+j,j*w/3,foot,w/3,h-foot) end
   slot(11,w/2,22,w-12,36,4,white)
   if tall then
     slot(9,144,22,67,27,4,white)
     slot(10,248,22,133,27,4,accent)
-    if theme == 1 then
+    if theme == 4 then
+      for i=1,5 do
+        local y = 207+(i-1)*45
+        box(i,4,y,312,45)
+        slot(i,243,y+22,126,35,3,white)
+      end
+    elseif theme == 1 then
       box(1,0,45,320,206)
       slot(1,160,151,113,47,2,gold)
       for i=2,5 do
@@ -1874,6 +1880,14 @@ local function layout()
         box(i,6,y,308,50)
         slot(i,227,y+25,147,36,3,i==3 and cyan or i==4 and lime or pink)
       end
+    end
+  elseif theme == 4 then
+    slot(9,236,22,88,28,4,white)
+    slot(10,389,22,168,28,4,accent)
+    for i=1,5 do
+      local y = 49+(i-1)*46
+      box(i,4,y,264,46)
+      slot(i,208,y+23,104,36,3,white)
     end
   elseif theme == 1 then
     slot(9,238,22,80,28,4,gold)
@@ -1979,7 +1993,7 @@ function home.draw(values,focus,handset,moduleName,banner)
   end
   for i=1,5 do
     local s = values[i]
-    label(i,s and s~="" and s or "--",theme==2 and i==focus and accent or nil)
+    label(i,s and s~="" and s or "--",(theme==2 or theme==4) and i==focus and accent or nil)
   end
   local r = boxes[focus]
   if theme==1 and focus==1 and lcd.drawCircle then
@@ -2004,7 +2018,7 @@ return home
 end
 
 local function make_panel(...)
--- SQ ExpressLRS 0.1.1 | GPL-3.0
+-- SQ ExpressLRS 0.1.2 | GPL-3.0
 -- Native colour LCD settings, editor, command and confirmation views.
 local P={}
 local w,h=LCD_W,LCD_H
@@ -2020,7 +2034,10 @@ local fill=lcd.drawFilledRectangle
 
 function P.start(i)
   ink,light,muted=rgb(9,10,17),rgb(250,248,244),rgb(178,185,205)
-  if i==1 then
+  if i==4 then
+    ink,light,muted=rgb(27,18,12),rgb(255,244,212),rgb(222,198,160)
+    panel,water,accent,head=rgb(28,21,17),rgb(58,43,31),rgb(255,193,68),rgb(110,40,21)
+  elseif i==1 then
     panel,water,accent,head=rgb(17,18,21),rgb(31,31,34),rgb(255,206,126),rgb(52,42,34)
   elseif i==2 then
     panel,water,accent,head=rgb(25,13,18),rgb(55,22,31),rgb(255,224,20),rgb(145,14,40)
@@ -2141,7 +2158,7 @@ return P
 end
 
 local function make_mono(...)
--- SQ ExpressLRS 0.1.1 | GPL-3.0 | compact monochrome interface
+-- SQ ExpressLRS 0.1.2 | GPL-3.0 | compact monochrome interface
 local P={}
 local n=math.floor(LCD_W/6)-1
 local count=math.floor(LCD_H/9)-1
@@ -2185,7 +2202,8 @@ local color=LCD_H>96 and lcd.RGB and lcd.sizeText
 local P=color and make_panel() or make_mono()
 local supported=make_edgetx_version()
 local R,s,C,home,art,handset
-local themes={"Black Label","Angry Karen","Full on Wild"}
+local themes={"Black Label","Angry Karen","Full on Wild","Wild West"}
+local nextVoiceAt=0
 local labels={"Packet Rate","Max Power","Telem Ratio","Dynamic","Model Match","Bind","All settings","Theme"}
 local focus,rev,short,values=1,-1,{},{}
 local view,edit,message,toast,untilTime,lock
@@ -2283,6 +2301,13 @@ local function openField(f)
     inform(f.name,R.value(f),"Read only") return
   end
   edit={f=f,old=f.value,v=f.value,options=f.valuesRev,run=run,review=run,pos=1,name=f.name,kind=f.type}
+  -- Cosmetic cue on opening the TX prompt only. No command until confirmation.
+  if theme==4 and run and s.deviceId==R.tx and string.lower(f.name)=="bind"
+      and playFile and getTime()>=nextVoiceAt then
+    nextVoiceAt=getTime()+500
+    local path="/SCRIPTS/TOOLS/SQART/west.wav"
+    if pcall then pcall(playFile,path) else playFile(path) end
+  end
 end
 local function choose(item)
   if not item then return end
@@ -2371,7 +2396,7 @@ local function control(key)
     elseif key=="prev" then focus=(focus-2)%8+1
     elseif key=="enter" or type(key)=="number" then
       if type(key)=="number" then focus=key end
-      if focus==8 then theme=theme%3+1 skin()
+      if focus==8 then theme=theme%#themes+1 skin()
       elseif focus==7 then enter("All settings")
       else openField(short[focus]) end
     end
@@ -2456,7 +2481,7 @@ local function run(e,t)
   if issue then
     if key=="exit" then return 2 end
     drawType="wait"
-    P.dialog("SQ ELRS 0.1.1",handset,issue,"Check the model and transmitter module.","quit")
+    P.dialog("SQ ELRS 0.1.2",handset,issue,"Check the model and transmitter module.","quit")
     return 0
   end
   if R.reset then

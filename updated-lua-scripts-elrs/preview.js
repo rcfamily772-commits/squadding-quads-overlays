@@ -3,7 +3,8 @@
 const themes = {
   '1': {file:'ELBlack.lua', alt:'Black Label menu with a gold packet rate dial'},
   '2': {file:'ELKaren.lua', alt:'Angry Karen menu in red and yellow comic book artwork'},
-  '3': {file:'ELWild.lua', alt:'Full on Wild menu with a neon grid and the Squadding Quads logo'}
+  '3': {file:'ELWild.lua', alt:'Full on Wild menu with a neon grid and the Squadding Quads logo'},
+  '4': {file:'ELWest.lua', alt:'Wild West menu with a cowboy saying “Go ahead. Bind the drone. Make my day.”'}
 };
 const art = document.getElementById('art');
 const overlay = document.getElementById('values');
@@ -12,18 +13,22 @@ const buttons = [...document.querySelectorAll('.switch button')];
 const filename = document.getElementById('current');
 const caption = document.getElementById('caption');
 const stage = document.querySelector('.stage');
-let selected = '2';
+const voice = document.getElementById('voice');
+const cue = voice.querySelector('audio');
+let selected = '4';
 const white = '#fffaf2', gold = '#ffcd79', pink = '#ff4dbd', cyan = '#29f7ff', lime = '#dfff21';
 const samples = ['250Hz','25mW','1:64','Off','Off','EdgeTX','ELRS'];
 const landscape = {
   '1': [[118,160,32,gold],[421,77,23],[421,133,23],[421,189,23,gold],[421,245,23,gold],[238,22,15,gold],[378,22,15]],
   '2': [[211,73,22,'#ffe20f'],[211,119,22],[211,165,22],[211,211,22],[211,257,22],[245,22,15],[379,23,15,'#100e14']],
-  '3': [[77,125,31,pink],[403,125,31,cyan],[80,248,26,cyan],[240,248,26,lime],[400,248,26,pink],[237,21,15,pink],[382,21,15,cyan]]
+  '3': [[77,125,31,pink],[403,125,31,cyan],[80,248,26,cyan],[240,248,26,lime],[400,248,26,pink],[237,21,15,pink],[382,21,15,cyan]],
+  '4': [[208,72,22,'#ffc144'],[208,118,22],[208,164,22],[208,210,22],[208,256,22],[236,22,15],[389,22,15,'#ffc144']]
 };
 const portrait = {
   '1': [[160,151,29,gold],[233,274,21],[233,320,21],[233,366,21,gold],[233,412,21,gold],[144,22,14],[248,22,14,gold]],
   '2': [[237,228,22,'#ffe20f'],[237,273,22],[237,318,22],[237,363,22],[237,408,22],[144,22,14],[248,22,14,'#ffe20f']],
-  '3': [[82,241,29,pink],[238,241,29,cyan],[227,306,23,cyan],[227,356,23,lime],[227,406,23,pink],[144,22,14],[248,22,14,cyan]]
+  '3': [[82,241,29,pink],[238,241,29,cyan],[227,306,23,cyan],[227,356,23,lime],[227,406,23,pink],[144,22,14],[248,22,14,cyan]],
+  '4': [[243,229,22,'#ffc144'],[243,274,22],[243,319,22],[243,364,22],[243,409,22],[144,22,14],[248,22,14,'#ffc144']]
 };
 function render() {
   const tall = size.value === '320x480';
@@ -48,6 +53,11 @@ function render() {
     overlay.append(text);
   });
   filename.textContent = themes[selected].file;
+  voice.hidden = selected !== '4';
+  if (voice.hidden) {
+    cue.pause();
+    if (cue.currentTime) cue.currentTime = 0;
+  }
   buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.theme === selected)));
 }
 art.addEventListener('error', () => {

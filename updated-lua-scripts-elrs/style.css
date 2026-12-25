@@ -34,7 +34,7 @@ select{border:1px solid #50584f;border-radius:6px;background:#1e2522;color:var(-
 .stage.portrait .bezel{width:43%}
 #art{width:100%;height:auto;display:block}
 #values{position:absolute;inset:0;width:100%;height:100%;stroke:none;pointer-events:none}
-.switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 12px}
+.switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 12px}
 .switch button{font-size:clamp(12px,1.15vw,15px);white-space:nowrap;background:#1b221f;border:1px solid #444e48;min-height:46px;padding:6px 2px;border-radius:7px;font-weight:650}
 .switch button:hover{border-color:var(--gold)}
 .switch button[aria-pressed="true"],.download{color:#101513;background:var(--gold);border-color:var(--gold)}
@@ -65,6 +65,16 @@ code,dd{font:14px/1.5 var(--mono);color:#f3dbab;overflow-wrap:anywhere}
 dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;margin:14px 0 4px;padding:16px 20px;background:#181e1c;border:1px solid #353d39;border-radius:8px;color:#e7edea;font-size:14px}
 .resources{border-top:1px solid var(--line);padding:28px 0 45px;gap:20px;flex-wrap:wrap}
 .resources p{font-size:14px;margin-top:6px}
+.voice{display:flex;align-items:center;gap:8px 18px;justify-content:space-between;flex-wrap:wrap;background:#211d16;border:1px solid #554732;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.voice[hidden]{display:none}
+.voice b,.voice q{display:block;font-size:14px}
+.voice b{color:var(--gold)}
+.voice q{color:var(--paper);font-size:13px}
+.voice audio{flex:1 1 215px;min-width:0;width:100%;max-width:100%;height:40px}
+.actions{gap:12px 16px}
+.download{padding:13px 16px}
+.download.solo{border:1px solid #977c4e;background:transparent;color:var(--gold);padding:12px 15px}
+.download.solo:hover{background:#3d3424;color:#fff}
 @media(max-width:960px){
   .intro{column-gap:26px}
   .viewbar label{font-size:0;gap:0}
@@ -96,10 +106,15 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;m
   dl{padding:12px;font-size:13px;gap:6px}
   dd{font-size:13px}
 }
+@media(max-width:515px),(min-width:811px) and (max-width:940px){
+  .switch{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .switch button{font-size:14px}
+  .actions{display:grid;grid-template-columns:1fr;align-items:stretch;text-align:center}
+  .actions .download{padding:12px;font-size:16px}
+}
 @media(max-width:400px){
   header nav a:last-child{display:none}
   h1{font-size:12vw}
-  .switch button{font-size:11.5px;letter-spacing:-.02em}
   .eyebrow{font-size:11px;letter-spacing:.07em}
   .actions{flex-direction:column;align-items:stretch;text-align:center}
   .fileinfo{text-align:center;font-size:10px}
