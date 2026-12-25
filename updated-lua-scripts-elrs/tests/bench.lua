@@ -1,6 +1,16 @@
 -- SPDX-License-Identifier: GPL-3.0
 -- Host integration checks only. From updated-lua-scripts-elrs, run
 -- SQ_REAL_ART=1 lua5.3 tests/bench.lua TOOLS/*.lua
+-- Stock Lua 5.4 omits the radio's bit32 library. Simulate just the
+-- two-argument operations used by the EdgeTX tools in this host process.
+bit32 = bit32 or {
+  band=function(a,b) return (a & b) & 0xffffffff end,
+  btest=function(a,b) return (a & b & 0xffffffff) ~= 0 end,
+  lshift=function(a,n) return (a << n) & 0xffffffff end,
+  rshift=function(a,n) return (a & 0xffffffff) >> n end
+}
+-- Set SQ_ONLY=1 for an extracted single-design ZIP. Other designs use lists.
+local only = os.getenv("SQ_ONLY") == "1"
 local themes={"Black Label","Angry Karen","Full on Wild","Wild West","Grand Theft FPV"}
 local realArt=os.getenv("SQ_REAL_ART")
 local tracing=os.getenv("SQ_TRACE")
@@ -163,6 +173,7 @@ local function check(file,w,h,mode,scenario,target)
       attempts[#attempts+1]=path
       if mode=="missing" then return nil end
       if mode=="wrongsize" then return {name=path,w=w+1,h=h} end
+      if only and not path:find("/SQART/"..initial.."-",1,true) then return nil end
       local name=assert(path:match("^/SCRIPTS/TOOLS/SQART/(.*)$"))
       local a,b=w,h
       if realArt then
@@ -194,7 +205,7 @@ local function check(file,w,h,mode,scenario,target)
   end
   local function nextKey(n) for i=1,(n or 1) do step(2) end end
   local function verifyTheme(index)
-    if art then
+    if art and (not only or index==initial) then
       expect(shown==string.format("%d-%dx%d.png",index,w,h),"wrong or missing asset "..dump().." "..table.concat(attempts,","))
     else
       expect(not shown,"fallback used bitmap")
@@ -265,14 +276,22 @@ local function check(file,w,h,mode,scenario,target)
     step(4) step(1) contains("TX Bind") cue()
     idle(105) silent() checkWrites("")
     step(4) nextKey(2)
+    local function openBind()
+      if only and current~=initial then
+        nextKey(6) step(1) -- The list fallback has different touch targets.
+      else
+        step(6,{x=w*0.16,y=h-8})
+      end
+      contains("TX Bind")
+    end
     -- After the cooldown the other voiced design must use its own WAV.
     selectTheme(target==4 and 5 or 4)
-    step(6,{x=w*0.16,y=h-8}) contains("TX Bind") cue() checkWrites("")
+    openBind() cue() checkWrites("")
     step(4) idle(105) nextKey(2)
     -- All three original designs remain silent, including after a switch.
     for i=1,3 do
       selectTheme(i)
-      step(6,{x=w*0.16,y=h-8}) contains("TX Bind") silent() checkWrites("")
+      openBind() silent() checkWrites("")
       step(4) nextKey(2)
     end
     step(4,nil,2)
