@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0b0b">
+<title>Squadding Quads — FPV. Tested in the real world.</title>
+<meta name="description" content="Join Gaz from Squadding Quads for real-world FPV drone reviews, flight footage and free pilot tools including Quad Finder, EdgeTX themes and ELRS Lua scripts.">
+<meta property="og:title" content="Squadding Quads — FPV. Tested in the real world.">
+<meta property="og:description" content="Fly with Gaz. Watch FPV field tests and get free tools, OSD fonts and radio scripts.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" as="font" type="font/woff" crossorigin href="assets/barlow.woff">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+<symbol id="yt" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M23.45 6.14a3.04 3.04 0 0 0-2.14-2.15C19.43 3.5 12 3.5 12 3.5s-7.43 0-9.31.49A3.04 3.04 0 0 0 .55 6.14C.05 8.04.05 12 .05 12s0 3.96.5 5.86a3.04 3.04 0 0 0 2.14 2.15c1.88.49 9.31.49 9.31.49s7.43 0 9.31-.49a3.04 3.04 0 0 0 2.14-2.15c.5-1.9.5-5.86.5-5.86s0-3.96-.5-5.86ZM9.6 8.35 16 12l-6.4 3.65Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke-width="2.8"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14.5 3l-5 18"/></symbol>
+<symbol id="font" viewBox="0 0 24 24"><path d="M4 8V4h16v4M12 4v16M8 20h8"/></symbol>
+<symbol id="radio" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><circle cx="7" cy="13" r="2"/><circle cx="17" cy="13" r="2"/><path d="M8 7 6 2m10 5 2-5m-8 16h4"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-13v16m4-10v4"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="pilot" viewBox="0 0 24 24"><path d="m2 10 10-7 10 7v11H2zM6 21v-9h12v9M6 16h12"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10M10 7l4 3-4 3z"/></symbol>
+</svg>
+<a href="#content" class="skip">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#home" aria-label="Squadding Quads home"><img src="assets/sq.webp" alt="Squadding Quads" width="900" height="300"></a>
+    <nav id="navigation" aria-label="Main">
+      <a href="#home" aria-current="location">Home</a><a href="#videos">Videos</a><a href="#tools">Tools &amp; downloads</a><a href="#reviews">Reviews</a><a href="#about">About</a>
+    </nav>
+    <a class="button subscribe" href="https://www.youtube.com/@squaddingquads?sub_confirmation=1" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#yt"/></svg>Subscribe</a>
+    <button class="menu" aria-label="Open navigation" aria-controls="navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<main id="content">
+<section class="hero" id="home" aria-labelledby="tagline">
+  <div class="photos" role="group" aria-label="Gear gallery">
+    <img src="assets/juice.webp" alt="The SupaFly Juice Mode quad with neon props in Gaz’s hand at the flying field" fetchpriority="high" class="active">
+    <img src="assets/firefly.webp" alt="Flywoo Firefly W18 with purple ducts and glowing red LEDs" aria-hidden="true">
+    <img src="assets/radio.webp" alt="Thumbs on the sticks of a mint green EdgeTX radio" aria-hidden="true">
+    <div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+    <div class="gear-name" aria-live="polite" aria-atomic="true">SupaFly Juice Mode</div>
+  </div>
+  <div class="wrap lead">
+    <div class="tag"><i class="slashes"></i>Home of hand take-offs</div>
+    <h1 id="tagline">FPV. Tested in<br><em>the real world.</em></h1>
+    <p>Drone reviews, flight footage and free tools for FPV pilots.</p>
+    <div class="actions">
+      <a class="button" href="#videos"><svg aria-hidden="true"><use href="#play"/></svg>Watch videos</a>
+      <a class="button secondary" href="#tools"><svg aria-hidden="true"><use href="#download"/></svg>Tools &amp; downloads</a>
+    </div>
+    <div class="dots" role="group" aria-label="Choose a gear photo">
+      <button aria-label="Show SupaFly Juice Mode" aria-pressed="true" data-name="SupaFly Juice Mode"></button>
+      <button aria-label="Show Flywoo Firefly W18" aria-pressed="false" data-name="Flywoo Firefly W18"></button>
+      <button aria-label="Show EdgeTX radio" aria-pressed="false" data-name="EdgeTX radio"></button>
+    </div>
+  </div>
+</section>
+<section id="videos" class="block wrap" aria-labelledby="videos-title">
+  <div class="heading">
+    <h2 id="videos-title"><i class="slashes"></i>Featured videos</h2>
+    <a href="https://www.youtube.com/@squaddingquads/videos" class="more" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#yt"/></svg>All videos</a>
+  </div>
+  <div class="videos">
+    <a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=Dh56M4RH6C8">
+      <div class="still"><img src="assets/gaz-goggles.webp" alt="Gaz showing his DJI goggles in the studio" width="1280" height="720"><span><svg aria-hidden="true"><use href="#play"/></svg></span></div>
+      <div class="meta">Goggle mods</div><h3>Can DJI Goggles 3 fly analogue? Installing and testing VISOR</h3>
+    </a>
+    <a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=0C0FFMp5kjU">
+      <div class="still"><img src="assets/radio.webp" alt="Close-up of an EdgeTX transmitter" width="1400" height="1232"><span><svg aria-hidden="true"><use href="#play"/></svg></span></div>
+      <div class="meta">Beginner guide</div><h3>Getting started with EdgeTX flight modes and ELRS Lua</h3>
+    </a>
+    <a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=Dt4r2cYwksQ">
+      <div class="still"><img src="assets/bank.webp" alt="Three views of the same flight, side by side" width="1280" height="720"><span><svg aria-hidden="true"><use href="#play"/></svg></span></div>
+      <div class="meta">Flight test</div><h3>VISOR vs HDZero BoxPro vs rapidFIRE on the same flight</h3>
+    </a>
+  </div>
+</section>
+<section id="tools" class="block panel" aria-labelledby="tools-title">
+ <div class="wrap">
+  <div class="heading"><h2 id="tools-title"><i class="slashes"></i>Tools &amp; downloads</h2><a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/tools/" class="more">All tools</a></div>
+  <div class="filters" role="group" aria-label="Filter tools">
+    <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="radio">Radio</button><button aria-pressed="false" data-filter="osd">OSD</button><button aria-pressed="false" data-filter="flight">Flight tools</button>
+  </div>
+  <div class="tools">
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/quad-finder/" data-type="radio flight"><svg aria-hidden="true"><use href="#target"/></svg><div><h3>SQ Quad Finder</h3><p>Use signal strength and GPS to track down a lost quad.</p></div></a>
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/" data-type="radio"><svg aria-hidden="true"><use href="#code"/></svg><div><h3>ELRS Lua scripts</h3><p>Try Angry Karen and more custom radio scripts. Bench test with props off.</p></div></a>
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/" data-type="osd"><svg aria-hidden="true"><use href="#font"/></svg><div><h3>OSD Font Lab</h3><p>Customise the lettering and icons in your flight display.</p></div></a>
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/edgetx-theme-studio/" data-type="radio"><svg aria-hidden="true"><use href="#radio"/></svg><div><h3>EdgeTX Theme Studio</h3><p>Choose a theme that fits your radio’s screen.</p></div></a>
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/callout-studio/" data-type="radio"><svg aria-hidden="true"><use href="#sound"/></svg><div><h3>Callout Studio</h3><p>Give your transmitter a new voice with custom callouts.</p></div></a>
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/tools/fpv-configuration-downloads/" data-type="flight"><svg aria-hidden="true"><use href="#sliders"/></svg><div><h3>FPV configurators</h3><p>Find setup software for flight controllers, goggles and ESCs.</p></div></a>
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/pilot-garage/" data-type="flight"><svg aria-hidden="true"><use href="#pilot"/></svg><div><h3>Pilot Garage</h3><p>Keep your fleet, hardware and flight notes together on your device.</p></div></a>
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/lua-script-testing/" data-type="radio"><svg aria-hidden="true"><use href="#screen"/></svg><div><h3>Lua Script Testing</h3><p>Try a script on a simulated EdgeTX screen in your browser.</p></div></a>
+   <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/osd-fonts/redline/" data-type="osd"><svg aria-hidden="true"><use href="#font"/></svg><div><h3>Redline OSD packs</h3><p>Download day and night designs for your arming screen.</p></div></a>
+  </div>
+ </div>
+</section>
+<section class="block wrap" id="reviews" aria-labelledby="reviews-title">
+ <div class="heading"><h2 id="reviews-title"><i class="slashes"></i>Field reviews</h2><a class="more" href="https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/">All reviews</a></div>
+ <div class="reviews">
+    <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/dji-goggles-3-visor-analog-mod/">
+      <div class="meta">Hands-on review</div><h3>Going analogue on DJI Goggles 3</h3><p>How the VISOR mod works, what it takes to install and how it holds up at the field.</p><strong>Read the review</strong>
+    </a>
+    <a href="https://rcfamily772-commits.github.io/squadding-quads-overlays/reviews/visor-v0-3-120-vs-hdzero-boxpro-vs-rapidfire/">
+      <div class="meta">Head to head</div><h3>Which feed would you fly?</h3><p>Compare the picture from VISOR, HDZero BoxPro and rapidFIRE as the quad banks and dives.</p><strong>See the comparison</strong>
+    </a>
+ </div>
+</section>
+<section id="about" class="panel" aria-labelledby="about-title">
+ <div class="about wrap">
+  <img loading="lazy" src="assets/visor.webp" alt="Gaz with two sets of goggles at the flying spot" width="1200" height="676">
+  <div>
+   <div class="tag"><i class="slashes"></i>Behind Squadding Quads</div>
+   <h2 id="about-title">I’m Gaz.</h2>
+   <p>We don’t fly spreadsheets. I take quads, radios and goggles out to the field and show you what happens, including the bits where the quad ends up in a tree.</p>
+   <p>Got a question or something you’d like me to put through its paces?</p>
+   <a href="mailto:Team@SquadQuads.co.uk" class="more"><svg aria-hidden="true"><use href="#mail"/></svg>Team@SquadQuads.co.uk</a>
+  </div>
+ </div>
+</section>
+</main>
+<footer class="wrap">
+ <a class="logo" href="#home" aria-label="Back to Squadding Quads home"><img src="assets/sq.webp" width="900" height="300" loading="lazy" alt="Squadding Quads"></a>
+ <div><a href="https://www.youtube.com/@squaddingquads">YouTube</a><a href="https://www.instagram.com/squaddingquads/">Instagram</a><a href="https://www.tiktok.com/@squaddingquads">TikTok</a><a href="https://www.patreon.com/cw/SquaddingQuads">Patreon</a></div>
+ <small>© Squadding Quads</small>
+</footer>
+</body>
+</html>
