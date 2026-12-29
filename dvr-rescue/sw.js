@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope).pathname;
 const prefix = 'sqdvr:' + scope + ':',
-  version=prefix+'289f8c8bdb59e7b5';
+  version=prefix+'f4b97aec42fac097';
 const files = [
   './',
   'index.html',
@@ -31,7 +31,7 @@ self.addEventListener('install', (e) =>
   e.waitUntil(
     caches
       .open(version)
-      .then((c) => c.addAll(files))
+      .then((c) => c.addAll(files.map((file) => new Request(new URL(file, self.registration.scope), {cache: 'reload'}))))
       .then(() => self.skipWaiting()),
   ),
 );
