@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101114" />
+    <title>SQ DVR Rescue • Squadding Quads</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <meta name="description" content="Clean up analogue FPV footage on your device. Compare the original DVR with the repaired picture, protect your OSD and export a copy. Try the web app or download the Android test build." />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <img src="icon.svg" alt="SQ" width="43" height="43" />
+          <div>
+            <h1>DVR RESCUE</h1>
+            <span>SQUADDING QUADS</span>
+          </div>
+        </div>
+        <div class="local"><i data-i="shield"></i> On-device processing</div>
+        <button id="sample" class="plain">Try a sample</button>
+        <button class="gold" id="open"><i data-i="folder"></i>Open DVR</button>
+        <input
+          hidden
+          id="file"
+          type="file"
+          multiple
+          accept="video/*,.avi,.mp4,.m4v,.mov,.mkv,.ts,.webm,.mts"
+        />
+      </div>
+      <nav class="release" aria-label="Android test build and help">
+        <a class="backlink" href="../tools/">‹ All SQ tools</a>
+        <span>Android 10+ · v0.0.1 test build</span>
+        <a id="apk" download="SQ-DVR-Rescue-0.0.1.apk" href="SQ-DVR-Rescue-0.0.1.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          Download Android APK</a>
+        <a id="apkZip" download="SQ-DVR-Rescue-Android.zip" href="SQ-DVR-Rescue-Android.zip">Get ZIP</a>
+        <a id="guide" href="SQ-DVR-Rescue-Pilot-Guide.pdf">Pilot guide</a>
+      </nav>
+    </header>
+    <div id="notice" hidden role="status"></div>
+    <main>
+      <div class="workspace">
+        <section class="viewer">
+          <div class="heading">
+            <div class="source">
+              <span class="lamp"></span><strong id="filename">Preparing sample…</strong>
+            </div>
+            <div class="tabs" id="views">
+              <button data-view="raw">Original</button
+              ><button class="on" data-view="split">Compare</button
+              ><button data-view="fixed">Cleaned</button><button data-view="mask">Mask</button>
+            </div>
+          </div>
+          <div id="screen">
+            <div id="frame">
+              <canvas id="display" width="640" height="480"></canvas>
+              <div id="sides"><b>Original</b><b>Cleaned</b></div>
+              <div id="splitter"><span>‹ &nbsp;›</span></div>
+              <div id="boxlayer"></div>
+            </div>
+            <div id="busy">Opening recording…</div>
+          </div>
+          <div id="key" hidden>
+            Gold · repaired &nbsp; / &nbsp; Blue · protected &nbsp; / &nbsp; Green · borrowed
+          </div>
+          <div class="transport">
+            <button id="back" class="square" title="Previous frame" aria-label="Previous frame">
+              <i data-i="back"></i>
+            </button>
+            <button id="play" class="round" title="Play or pause" aria-label="Play or pause">
+              <i data-i="play"></i>
+            </button>
+            <button id="next" class="square" title="Next frame" aria-label="Next frame">
+              <i data-i="next"></i>
+            </button>
+            <time id="clock">00:00.00</time><small id="endclock"></small>
+            <div class="spacer"></div>
+            <button
+              id="listen"
+              hidden
+              class="square"
+              aria-label="Toggle audio preview"
+              aria-pressed="false"
+              title="Audio preview"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 9h4l5-5v16l-5-5H3z M16 9q3 3 0 6 M19 6q6 6 0 12" />
+              </svg>
+            </button>
+            <button id="hold" class="square" title="Hold for original" aria-label="Hold for original">
+              <i data-i="eye"></i>
+            </button>
+            <button id="repeat" class="square" title="Loop selection" aria-label="Loop selection">
+              <i data-i="repeat"></i>
+            </button>
+            <button id="zoom" class="square" title="Zoom" aria-label="Zoom">
+              <i data-i="zoom"></i>
+            </button>
+            <button id="full" class="square" title="Expand viewer" aria-label="Expand viewer">
+              <i data-i="expand"></i>
+            </button>
+          </div>
+          <div class="timeline">
+            <div class="row">
+              <label for="seek" class="eyebrow">Damage scan</label
+              ><span class="value" id="scanstatus">Waiting</span>
+            </div>
+            <div class="track">
+              <canvas width="1400" height="76" id="wave"></canvas>
+              <div id="range"></div>
+              <input type="range" id="seek" aria-label="Seek" min="0" max="1" step=".001" value="0" />
+            </div>
+            <div id="legend">
+              <span>Colour</span><span>Static</span><span>Tear</span><span>Loss</span
+              ><span class="spacer"></span><span id="summary"></span>
+            </div>
+            <div class="jumps">
+              <button id="worst"><i data-i="bolt"></i>Worst 5 seconds</button
+              ><button id="fast"><i data-i="speed"></i>Fastest motion</button
+              ><button id="clean"><i data-i="check"></i>Clean section</button>
+            </div>
+            <div class="trim">
+              <button id="markin">[ Mark in</button><time id="interval">Whole flight</time
+              ><button id="markout">Mark out ]</button
+              ><button id="resettrim" class="plain">Reset</button>
+            </div>
+          </div>
+        </section>
+        <aside>
+          <section class="panel">
+            <div class="paneltitle">
+              <h2>Restoration</h2>
+              <button class="plain accent" id="auto"><i data-i="spark"></i>Auto Clean</button>
+            </div>
+            <label class="eyebrow" for="preset">Flight profile</label>
+            <select id="preset">
+              <option value="auto">Auto</option>
+              <option value="light">Light Touch</option>
+              <option value="fast">Fast Freestyle</option>
+              <option value="heavy">Heavy Breakup</option>
+              <option value="night">Low Light</option>
+              <option value="custom" hidden>Custom</option>
+            </select>
+            <p id="hint"></p>
+            <div id="mainControl"></div>
+            <label class="switch"
+              ><i data-i="shield"></i>Protect OSD<input type="checkbox" id="osd" checked
+            /></label>
+            <details id="advanced">
+              <summary>Advanced controls</summary>
+              <p>
+                Chroma alignment targets horizontal colour delay. Alternating flicker needs a repeated
+                brightness swing in a steady shot. Both start off.
+              </p>
+              <div id="sliders"></div>
+              <div class="options">
+                <label
+                  >Fields<select id="field">
+                    <option value="auto">Detect</option>
+                    <option value="progressive">Progressive</option>
+                    <option value="top">Keep top</option>
+                    <option value="bottom">Keep bottom</option>
+                  </select></label
+                >
+                <label
+                  >Shape<select id="aspect">
+                    <option value="auto">Source</option>
+                    <option>4:3</option>
+                    <option>16:9</option>
+                  </select></label
+                >
+              </div>
+              <label class="switch">Low memory · up to 480p<input id="lite" type="checkbox" /></label>
+              <label class="switch">Force software encoder<input id="software" type="checkbox" /></label>
+              <div class="row">
+                <button id="skip">Bypass selection</button
+                ><button class="plain" id="noskip">Clear</button>
+              </div>
+              <p id="skips"></p>
+              <div class="eyebrow">OSD &amp; privacy zones</div>
+              <p>
+                Draw over the paused frame. Drag to move, use the corner to resize or double-tap to
+                remove. Privacy blocks both views.
+              </p>
+              <div class="row">
+                <button id="protect">Protect</button><button id="hideZone">Redact</button
+                ><button class="plain" id="undo">Undo</button>
+              </div>
+              <label class="switch">Edit zones<input id="edit" type="checkbox" /></label>
+              <div class="row">
+                <input
+                  id="profileName"
+                  placeholder="Layout name"
+                  aria-label="Layout name"
+                  maxlength="36"
+                /><button id="store">Save</button>
+              </div>
+              <select id="load" aria-label="Load saved layout">
+                <option value="">Load profile &amp; zones…</option>
+              </select>
+            </details>
+            <details id="dual">
+              <summary>Dual DVR Rescue <em>EXPERIMENTAL</em></summary>
+              <p>
+                Choose a second receiver’s recording of the same camera feed. The primary timeline, OSD
+                and audio stay in charge.
+              </p>
+              <input id="second" type="file" accept="video/*,.avi,.mov,.mp4,.mkv,.ts" hidden />
+              <div class="row">
+                <button id="pair">Match second DVR</button
+                ><button class="plain" id="unpair">Remove</button>
+              </div>
+              <p id="matchstatus">Use a clean master to enable matching.</p>
+              <label id="offsetlabel" hidden
+                >Offset in seconds<input id="offset" type="number" step="0.01" value="0"
+              /></label>
+            </details>
+          </section>
+          <section class="panel output">
+            <div class="paneltitle">
+              <h2>Export</h2>
+              <span class="eyebrow">MP4 · H.264</span>
+            </div>
+            <select id="mode" aria-label="Export layout">
+              <option value="master">Clean master</option>
+              <option value="wide">Review · 16:9 side by side</option>
+              <option value="short">Review · 9:16 stacked Short</option>
+            </select>
+            <p id="estimate"></p>
+            <button class="gold" id="save"><i data-i="download"></i>Save Copy</button>
+            <button class="plain" id="test">Save 5-second test</button>
+            <div id="batch" hidden>
+              <div id="queue"></div>
+              <button id="batchsave">Export queue</button>
+            </div>
+            <div id="results"></div>
+          </section>
+        </aside>
+        <section class="info"><span id="metadata"></span><span id="repairs"></span></section>
+      </div>
+      <details class="guide">
+        <summary>How to use DVR Rescue</summary>
+        <p>
+          This preview uses a simulated flight. Real-flight testing and playback and export checks
+          on a physical Android phone are still pending. Keep your original recording.
+        </p>
+        <p>
+          The Android download is a test-signed APK (3.7 MB). If the direct download fails, tap
+          Get ZIP and extract the APK in My Files. Both links contain the same build.
+          A future release with a different signature will need a fresh install.
+        </p>
+        <p>
+          Open one or several files. Auto Clean runs locally. Use the scan to check suspect sections and
+          set a range with Mark in and Mark out. The scan estimates visible picture damage. Receiver
+          signal strength is separate. Confirm automatic OSD detection in Mask view. Gold marks repaired
+          pixels, blue marks protected areas and green marks borrowed pixels. Use manual protection for
+          any missing digits. Redact anything sensitive before sharing.
+        </p>
+        <p>
+          Use Compare to drag the split, hold the eye to check the original, or zoom and drag to inspect.
+          Use the speaker for sound when your device supports audio preview. Preview starts muted. If a
+          hardware encoder fails, tick Force software encoder and try again. Exports preserve one primary
+          audio track when present. A full loss stays visible. Fast motion can reduce the number of
+          previews shown, but export processes every frame. Review layouts turn off dual merging. The
+          five-second test starts at the playhead or the last five seconds of your selection.
+        </p>
+        <p>
+          Use current Chrome or an updated Android System WebView. H.264 MP4 and MJPEG AVI with 8/16-bit
+          PCM are the main targets. Other formats depend on your decoder. Keep the app open while saving.
+          Browser exports may need temporary disk space. On Android check Movies. Nothing is uploaded.
+        </p>
+      </details>
+    </main>
+    <footer>
+      <b>FPV. TESTED IN THE REAL WORLD.</b><a href="SQ-DVR-Rescue-0.0.1.apk.sha256">APK checksum</a><a href="vendor/notices.txt">Licences</a><span>v0.0.1</span>
+    </footer>
+    <dialog id="progress">
+      <h2 id="job">Saving copy</h2>
+      <p id="jobname"></p>
+      <progress id="meter" max="1" value="0"></progress>
+      <div class="row"><span id="percent">Starting…</span><button id="cancel">Cancel</button></div>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

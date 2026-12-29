@@ -1,0 +1,10 @@
+{
+  "name": "SQ DVR Rescue",
+  "short_name": "DVR Rescue",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./",
+  "theme_color": "#101114",
+  "background_color": "#101114",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
