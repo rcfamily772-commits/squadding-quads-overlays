@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope).pathname;
 const prefix = 'sqdvr:' + scope + ':',
-  version=prefix+'142984df74285ff8';
+  version=prefix+'289f8c8bdb59e7b5';
 const files = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ const files = [
   'save.js',
   'io.js',
   'core.js',
+  'interference.js',
   'worker.js',
   'sync.js',
   'sample.mp4',

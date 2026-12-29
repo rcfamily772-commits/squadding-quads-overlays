@@ -34,7 +34,9 @@ q('[data-i]').forEach((el) => (el.innerHTML = icon(el.dataset.i)));
 const fmt = (v) => {
   let n = Math.max(0, Math.round(v * 100));
   return (
-    String(Math.floor(n / 6000)).padStart(2, '0') + ':' + ((n % 6000) / 100).toFixed(2).padStart(5, '0')
+    String(Math.floor(n / 6000)).padStart(2, '0') +
+    ':' +
+    ((n % 6000) / 100).toFixed(2).padStart(5, '0')
   );
 };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -49,12 +51,17 @@ const storage = 'sq-profiles-v1',
     snow: 'Snow reduction',
     line: 'Line correction',
     temporal: 'Temporal strength',
+    rainbow: 'Rainbow flashes',
+    bursts: 'Static bands',
+    grain: 'Fine noise',
     detail: 'Detail recovery',
     bleed: 'Chroma alignment',
     flicker: 'Alternating flicker',
   };
 const tips = {
   auto: 'Repairs likely interference while preserving clean detail.',
+  indoor:
+    'For LED gates and dim interiors. Reduces colour speckle without blending moving objects.',
   light: 'Gentle corrections for a mostly clear feed.',
   fast: 'Avoids borrowing from previous frames during fast moves.',
   heavy: 'Stronger repairs for dense static and colour streaks.',
@@ -101,7 +108,9 @@ function soundSync(t) {
     sound.play().catch((e) => {
       if (e.name !== 'AbortError') {
         $('listen').hidden = true;
-        tell('Audio preview unavailable. The original audio will still be included when exporting.');
+        tell(
+          'Audio preview unavailable. The original audio will still be included when exporting.',
+        );
       }
     });
 }
@@ -204,7 +213,17 @@ function paint() {
     H = display.height,
     v = held ? 'raw' : view;
   function draw(src) {
-    ctx.drawImage(src, (cx - 0.5 / zoom) * W, (cy - 0.5 / zoom) * H, W / zoom, H / zoom, 0, 0, W, H);
+    ctx.drawImage(
+      src,
+      (cx - 0.5 / zoom) * W,
+      (cy - 0.5 / zoom) * H,
+      W / zoom,
+      H / zoom,
+      0,
+      0,
+      W,
+      H,
+    );
   }
   $('splitter').hidden = v !== 'split' || $('edit').checked;
   $('sides').hidden = $('splitter').hidden || split < 0.21 || split > 0.79;
@@ -265,7 +284,19 @@ function preview(play = false) {
         ? 'Signal loss · unchanged'
         : r.borrow
           ? 'Borrowed ' + r.borrow.toLocaleString() + ' px at ' + fmt(r.t)
-          : r.repair.toLocaleString() + ' px repaired' + (r.comb ? ' · combing detected' : '');
+          : r.repair.toLocaleString() +
+            ' px adjusted' +
+            (r.roll
+              ? ' · check sync'
+              : r.mono
+                ? ' · colour loss'
+                : r.flash
+                  ? ' · rainbow flash'
+                  : r.staticBand
+                    ? ' · static band'
+                    : r.comb
+                      ? ' · combing detected'
+                      : '');
     if (!play) stop();
   };
   w.postMessage({ cmd: 'preview', file, opt, donor: opt.sync ? pair : null });
@@ -361,7 +392,50 @@ for (const k of ['worst', 'fast', 'clean'])
     if (!loop) $('repeat').click();
   };
 const jumps = (show) => ['worst', 'fast', 'clean'].forEach((k) => ($(k).disabled = !show));
+// Nearby detections belong to the same incident. Seek to the strongest
+// sample without modifying trim points or changing the export range.
+let events = [],
+  eventIndex = -1;
+function indexFaults(samples) {
+  events = [];
+  eventIndex = -1;
+  let last = -Infinity;
+  for (const sample of samples) {
+    const values = [sample.loss, sample.roll, sample.mono, sample.colour, sample.snow, sample.line];
+    if (sample.snow < 0.5) values[4] = 0;
+    const score = Math.max(...values);
+    if (score < 0.38) continue;
+    const tag = ['Loss', 'Sync break', 'Colour loss', 'Colour', 'Static', 'Tear'][
+      values.indexOf(score)
+    ];
+    const item = { t: sample.t, score, tag };
+    const prev = events[events.length - 1];
+    if (!prev || sample.t - last > 0.38 || prev.tag !== tag || sample.t - prev.start > 2) {
+      events.push({ ...item, start: sample.t });
+    } else if (score > prev.score) Object.assign(prev, item);
+    last = sample.t;
+  }
+  $('incidents').hidden = !events.length;
+  $('eventCount').textContent =
+    events.length + (events.length === 1 ? ' suspect section' : ' suspect sections');
+}
+function goFault(step) {
+  if (!events.length || !meta) return;
+  if (eventIndex < 0 || Math.abs(events[eventIndex].t - time) > 1 / meta.fps + 0.01) {
+    eventIndex =
+      step > 0
+        ? events.findIndex((e) => e.t >= time - 0.001)
+        : events.reduce((idx, e, i) => (e.t <= time + 0.001 ? i : idx), -1);
+    if (eventIndex === -1) eventIndex = step > 0 ? 0 : events.length - 1;
+  } else eventIndex = (eventIndex + step + events.length) % events.length;
+  const e = events[eventIndex];
+  $('eventCount').textContent = e.tag + ' · ' + (eventIndex + 1) + ' / ' + events.length;
+  seek(e.t);
+}
+$('prevFault').onclick = () => goFault(-1);
+$('nextFault').onclick = () => goFault(1);
 function wave(samples) {
+  indexFaults(samples);
   const cv = $('wave'),
     g = cv.getContext('2d'),
     W = cv.width,
@@ -373,7 +447,7 @@ function wave(samples) {
     const s = samples[i],
       x = Math.floor((W * s.t) / meta.dur),
       next = ((samples[i + 1]?.t ?? meta.dur) * W) / meta.dur;
-    const v = Math.max(s.colour, s.snow, s.line);
+    const v = Math.max(s.colour, s.snow, s.line, s.mono, s.roll);
     max = Math.max(max, v);
     if (s.loss > 0.5) loss++;
     const width = Math.max(2, Math.ceil(next - x) - 1);
@@ -383,9 +457,9 @@ function wave(samples) {
       continue;
     }
     const lanes = [
-      [s.colour, '#dd8cf2'],
+      [Math.max(s.colour, s.mono), '#dd8cf2'],
       [s.snow, '#f9c44e'],
-      [s.line, '#65b4ed'],
+      [Math.max(s.line, s.roll), '#65b4ed'],
     ].filter(([n]) => n >= 0.12);
     if (!lanes.length) {
       g.fillStyle = '#464c55';
@@ -429,6 +503,7 @@ function load(f, play = false) {
   $('skips').textContent = '';
   tell('');
   jumps(false);
+  indexFaults([]);
   $('summary').textContent = $('metadata').textContent = $('repairs').textContent = '';
   $('scanstatus').textContent = 'Opening…';
   $('filename').textContent = f.name;
@@ -500,7 +575,8 @@ function load(f, play = false) {
       preview(play);
       $('scanstatus').textContent = 'Scanning…';
     }
-    if (r.type === 'scanning') $('scanstatus').textContent = 'Scanning ' + Math.floor(r.p * 100) + '%';
+    if (r.type === 'scanning')
+      $('scanstatus').textContent = 'Scanning ' + Math.floor(r.p * 100) + '%';
     if (r.type === 'scan') {
       sections = r.sections;
       jumps(true);
@@ -515,7 +591,8 @@ function selectFiles(files, play = false) {
   queue = Array.from(files);
   if (!queue.length) return;
   $('batch').hidden = queue.length < 2;
-  $('queue').textContent = queue.length + ' files · full flights, current settings and privacy zones';
+  $('queue').textContent =
+    queue.length + ' files · full flights, current settings and privacy zones';
   load(queue[0], play);
 }
 $('open').onclick = () => $('file').click();
@@ -566,7 +643,7 @@ for (const [k, title] of Object.entries(labels)) {
   };
 }
 function use(name, vals = presets[name]) {
-  settings = { bleed: 0, flicker: 0, ...vals };
+  settings = { bleed: 0, flicker: 0, rainbow: 0, bursts: 0, grain: 0, ...vals };
   $('preset').value = name;
   $('hint').textContent = tips[name];
   for (const k of Object.keys(labels)) {
@@ -776,7 +853,8 @@ $('second').onchange = () => {
       $('matchstatus').textContent = r.message;
       w.terminate();
     }
-    if (r.type === 'syncing') $('matchstatus').textContent = 'Matching ' + Math.round(r.p * 100) + '%';
+    if (r.type === 'syncing')
+      $('matchstatus').textContent = 'Matching ' + Math.round(r.p * 100) + '%';
     if (r.type === 'matched') {
       pair = f;
       sync = r.sync;

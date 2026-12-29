@@ -36,7 +36,10 @@ async function avi(file) {
         len = v.getUint32(4, true),
         a = p + 8,
         z = a + len;
-      assert(z <= end && z <= file.size, 'Incomplete AVI chunk. Repair the container before opening.');
+      assert(
+        z <= end && z <= file.size,
+        'Incomplete AVI chunk. Repair the container before opening.',
+      );
       if (id === 'LIST' || id === 'RIFF') {
         const type = text((await read(a, 4)).b, 0);
         let s = stream;
@@ -143,7 +146,7 @@ async function avi(file) {
         r = Math.round((to - shift) * hz);
       for (const [p, len, off] of audio) {
         const j = off / block;
-        for (let k = Math.max(j, l); k < Math.min(j + len / block, r);) {
+        for (let k = Math.max(j, l); k < Math.min(j + len / block, r); ) {
           const m = Math.min(k + 4096, j + len / block, r);
           yield new M.AudioSample({
             data: await bytes(file, p + (k - j) * block, (m - k) * block),
@@ -246,7 +249,9 @@ export async function openMedia(file) {
           }
         } else {
           if (!(await a.canDecode()))
-            throw Error('No decoder for ' + ac + ' audio. Export stopped to protect the soundtrack.');
+            throw Error(
+              'No decoder for ' + ac + ' audio. Export stopped to protect the soundtrack.',
+            );
           for await (const s of new M.AudioSampleSink(a).samples(begin, last)) {
             const start = Math.max(0, Math.round((begin - s.timestamp) * s.sampleRate)),
               stop = Math.min(s.numberOfFrames, Math.round((last - s.timestamp) * s.sampleRate));
@@ -263,7 +268,13 @@ export async function openMedia(file) {
   }
   const { w, h, fps, dur } = media;
   assert(
-    w > 0 && h > 0 && w * h <= 34000000 && fps > 0 && fps <= 1000 && Number.isFinite(dur) && dur > 0,
+    w > 0 &&
+      h > 0 &&
+      w * h <= 34000000 &&
+      fps > 0 &&
+      fps <= 1000 &&
+      Number.isFinite(dur) &&
+      dur > 0,
     'Invalid recording dimensions, rate or duration.',
   );
   return media;
@@ -273,7 +284,12 @@ export function dimensions(m, opt) {
   const a = opt.aspect === '4:3' ? 4 / 3 : opt.aspect === '16:9' ? 16 / 9 : m.w / m.h;
   const h = even(opt.lite ? Math.min(480, m.h) : m.h),
     w = even(h * a);
-  const [ow, oh] = opt.mode === 'short' ? [720, 1280] : opt.mode === 'wide' ? [1280, 720] : [w, h];
+  const [ow, oh] =
+    opt.mode === 'short'
+      ? [720, 1280]
+      : opt.mode === 'wide' || opt.mode === 'wipe'
+        ? [1280, 720]
+        : [w, h];
   return {
     w,
     h,

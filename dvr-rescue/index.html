@@ -33,11 +33,11 @@
       </div>
       <nav class="release" aria-label="Android test build and help">
         <a class="backlink" href="../tools/">‹ All SQ tools</a>
-        <span>Android 10+ · v0.0.1 test build</span>
-        <a id="apk" download="SQ-DVR-Rescue-0.0.1.apk" href="SQ-DVR-Rescue-0.0.1.apk">
+        <span>Android 10+ · v0.0.2 test build</span>
+        <a id="apk" download="SQ-DVR-Rescue-0.0.2.apk" href="SQ-DVR-Rescue-0.0.2.apk">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
           Download Android APK</a>
-        <a id="apkZip" download="SQ-DVR-Rescue-Android.zip" href="SQ-DVR-Rescue-Android.zip">Get ZIP</a>
+        <a id="apkZip" download="SQ-DVR-Rescue-0.0.2-Android.zip" href="SQ-DVR-Rescue-0.0.2-Android.zip">Get ZIP</a>
         <a id="guide" href="SQ-DVR-Rescue-Pilot-Guide.pdf">Pilot guide</a>
       </nav>
     </header>
@@ -132,6 +132,11 @@
               ><button id="fast"><i data-i="speed"></i>Fastest motion</button
               ><button id="clean"><i data-i="check"></i>Clean section</button>
             </div>
+            <div id="incidents" hidden>
+              <button id="prevFault" class="plain" aria-label="Previous suspected fault">‹ Previous</button>
+              <span id="eventCount" aria-live="polite"></span>
+              <button id="nextFault" class="plain" aria-label="Next suspected fault">Next fault ›</button>
+            </div>
             <div class="trim">
               <button id="markin">[ Mark in</button><time id="interval">Whole flight</time
               ><button id="markout">Mark out ]</button
@@ -148,6 +153,7 @@
             <label class="eyebrow" for="preset">Flight profile</label>
             <select id="preset">
               <option value="auto">Auto</option>
+              <option value="indoor">Indoor Race</option>
               <option value="light">Light Touch</option>
               <option value="fast">Fast Freestyle</option>
               <option value="heavy">Heavy Breakup</option>
@@ -162,8 +168,8 @@
             <details id="advanced">
               <summary>Advanced controls</summary>
               <p>
-                Chroma alignment targets horizontal colour delay. Alternating flicker needs a repeated
-                brightness swing in a steady shot. Both start off.
+                The rainbow filter compares colour on steady frames. The static filter targets rows of noise.
+                Fine noise softens grain and small coloured speckles. Lower it to keep more texture.
               </p>
               <div id="sliders"></div>
               <div class="options">
@@ -236,6 +242,7 @@
             </div>
             <select id="mode" aria-label="Export layout">
               <option value="master">Clean master</option>
+              <option value="wipe">Review · 16:9 moving split</option>
               <option value="wide">Review · 16:9 side by side</option>
               <option value="short">Review · 9:16 stacked Short</option>
             </select>
@@ -251,17 +258,29 @@
         </aside>
         <section class="info"><span id="metadata"></span><span id="repairs"></span></section>
       </div>
-      <details class="guide">
+      <details class="guide" id="help">
         <summary>How to use DVR Rescue</summary>
         <p>
-          This preview uses a simulated flight. Real-flight testing and playback and export checks
-          on a physical Android phone are still pending. Keep your original recording.
+          Start with the original file from your goggles. For indoor LED tracks, pick
+          <b>Indoor Race</b> under Flight profile and check gate edges and OSD in Compare.
+          Use <b>Next fault</b> to inspect likely breakup without changing your trim points.
+          The scanner samples frames and can miss brief faults. A colour loss or sync break
+          is flagged for review. The filter cannot recreate missing pictures or recover true
+          colours after a signal dropout. Keep your original recording.
         </p>
         <p>
-          The Android download is a test-signed APK (3.7 MB). If the direct download fails, tap
-          Get ZIP and extract the APK in My Files. Both links contain the same build.
-          A future release with a different signature will need a fresh install.
+          <b>Review · 16:9 moving split</b> shows one full picture and slides from original
+          to cleaned. The side-by-side option shows both complete views at once.
+          Use <b>Clean master</b> for a recording without comparison labels.
         </p>
+        <p>
+          The included flight is simulated. The Android edition is a separate test app.
+          Real-flight checks on a physical Android phone are still pending.
+        </p>
+        <p>Open the Android APK directly or extract it from the ZIP in My Files.
+          Both links contain the same test build. Look for <b>SQ DVR Rescue Test</b> on your phone.
+          It installs alongside v0.0.1 and has separate saved layouts.
+          The PDF guide covers the original workflow. See above for the new controls.</p>
         <p>
           Open one or several files. Auto Clean runs locally. Use the scan to check suspect sections and
           set a range with Mark in and Mark out. The scan estimates visible picture damage. Receiver
@@ -285,7 +304,7 @@
       </details>
     </main>
     <footer>
-      <b>FPV. TESTED IN THE REAL WORLD.</b><a href="SQ-DVR-Rescue-0.0.1.apk.sha256">APK checksum</a><a href="vendor/notices.txt">Licences</a><span>v0.0.1</span>
+      <b>FPV. TESTED IN THE REAL WORLD.</b><a href="SQ-DVR-Rescue-0.0.2.apk.sha256">APK checksum</a><a id="previous" download href="SQ-DVR-Rescue-0.0.1.apk">Older APK · v0.0.1</a><a href="vendor/notices.txt">Licences</a><span>v0.0.2</span>
     </footer>
     <dialog id="progress">
       <h2 id="job">Saving copy</h2>

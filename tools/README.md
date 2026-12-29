@@ -2,7 +2,7 @@
 
 [Open the central tools hub](https://rcfamily772-commits.github.io/squadding-quads-overlays/tools/)
 
-- **[SQ DVR Rescue v0.0.1](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/)** cleans up analogue FPV recordings on your device. Compare before and after, protect your OSD and export a copy. Includes a simulated flight, [pilot guide](../dvr-rescue/SQ-DVR-Rescue-Pilot-Guide.pdf) and Android test build.
+- **[SQ DVR Rescue v0.0.2](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/)** cleans up analogue FPV recordings on your device. Try Indoor Race, jump between suspected faults and export a full-height 16:9 moving split. Includes a simulated flight, [pilot guide](../dvr-rescue/SQ-DVR-Rescue-Pilot-Guide.pdf) and Android test build.
 - **[Lua Script Testing v. 0.0.1](../lua-script-testing/)** runs Lua source, tool packages and basic widgets locally with seven display sizes and simulated controls. Try three SQ ELRS designs using the included preview.
 - **[SQ Quad Finder](../quad-finder/)** helps locate a downed quad on foot with ExpressLRS signal comparisons, beeps and an optional last GPS reading. Choose your radio to try the colour or monochrome Lua script in the browser.
 - **[EdgeTX Theme Library](../edgetx-theme-studio/)** offers downloadable themes for all five EdgeTX colour screen sizes. Browse [SQ Bear Pithead](../edgetx-theme-studio/sq-bear-pithead/), [I Love AnalOG](../edgetx-theme-studio/i-love-analog/) and [Angry Karen](../edgetx-theme-studio/angry-karen/).

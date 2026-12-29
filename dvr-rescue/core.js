@@ -1,18 +1,38 @@
+import {
+  colourDrop,
+  syncBreak,
+  flashMap,
+  staticBands,
+  reduceInterference,
+} from './interference.js';
 // SQ DVR Rescue • same deterministic processing in the Web Worker and Android.
 // RGBA (full range, gamma encoded), straight alpha, no platform or file APIs.
 // Scratch memory is local to a call. Never accumulate a history of decoded frames.
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const byte = (n) => Math.max(0, Math.min(255, Math.round(n)));
 const yAt = (a, i) => (77 * a[i] + 150 * a[i + 1] + 29 * a[i + 2] + 128) >> 8;
-const preset = (strength, colour, snow, line, temporal, detail = 0) =>
-  Object.freeze({ strength, colour, snow, line, temporal, detail, osd: true, field: 'auto' });
+const preset = (strength, colour, snow, line, temporal, rainbow, bursts, grain = 0, detail = 0) =>
+  Object.freeze({
+    strength,
+    colour,
+    snow,
+    line,
+    temporal,
+    detail,
+    rainbow,
+    bursts,
+    grain,
+    osd: true,
+    field: 'auto',
+  });
 
 export const presets = Object.freeze({
-  auto: preset(96, 98, 96, 98, 38),
-  light: preset(68, 85, 85, 90, 20),
-  fast: preset(96, 98, 95, 98, 0),
-  heavy: preset(100, 100, 100, 100, 54),
-  night: preset(92, 95, 92, 94, 84),
+  auto: preset(96, 98, 96, 98, 38, 82, 82),
+  indoor: preset(100, 98, 96, 95, 0, 100, 96, 76),
+  light: preset(68, 85, 85, 90, 20, 48, 45),
+  fast: preset(96, 98, 95, 98, 0, 0, 83),
+  heavy: preset(100, 100, 100, 100, 54, 97, 100, 38),
+  night: preset(92, 95, 92, 94, 84, 85, 83, 0),
 });
 
 function check(a, w, h) {
@@ -132,7 +152,8 @@ function inspect(a, w, h, previous) {
       if (Math.abs(l - u) < 29 || Math.abs(u - d) > 34 || Math.abs(l - d) < 29) continue;
       if ((l - u) * (l - d) <= 0) continue;
       impulse++;
-      if (Math.abs(l - Y[p - 1]) > 42 && Math.abs(l - Y[p + 1]) > 42 && Math.abs(l - u) > 48) rowSnow++;
+      if (Math.abs(l - Y[p - 1]) > 42 && Math.abs(l - Y[p + 1]) > 42 && Math.abs(l - u) > 48)
+        rowSnow++;
       if (
         y > 1 &&
         y < h - 2 &&
@@ -185,7 +206,8 @@ function inspect(a, w, h, previous) {
   // Uncorrelated full-screen noise or a common DVR blank screen. Always
   // leave it in the recording, even when another source is available.
   const loss =
-    Math.max(black, blue, white) > count * 0.925 || (textured > count * 0.48 && snow > count * 0.032)
+    Math.max(black, blue, white) > count * 0.925 ||
+    (textured > count * 0.48 && snow > count * 0.032)
       ? 1
       : 0;
   const interlaced = comb > count * 0.009 && combRows > h * 0.1;
@@ -198,7 +220,11 @@ function inspect(a, w, h, previous) {
     if (shifts[y]) torn++;
     if (streak[y]) streaks++;
   }
+  const flash = loss ? null : flashMap(a, Y, w, h, previous);
+  const bands = loss ? null : staticBands(Y, w, h);
   const scores = {
+    mono: !loss && colourDrop(a, Y, w, h, previous) ? 1 : 0,
+    roll: !loss && syncBreak(Y, starts, w, h, previous) ? 1 : 0,
     colour: loss ? 0 : clamp(strongest * 0.47 + (chromaRows * 12) / h),
     snow: loss ? 0 : clamp((snow / count) * 32 + Math.max(0, peakSnow - 0.055) * 1.05),
     line: loss
@@ -207,7 +233,9 @@ function inspect(a, w, h, previous) {
     loss,
     motion: clamp(motion / count / 45),
   };
-  return { scores, Y, shifts, colour, streak, interlaced };
+  scores.colour = Math.max(scores.colour, flash?.score || 0);
+  scores.snow = Math.max(scores.snow, bands?.score || 0);
+  return { scores, Y, shifts, colour, streak, interlaced, bands, flash };
 }
 
 export function analyse(input, width, height, previous = null) {
@@ -298,7 +326,8 @@ function register(a, b, w, h, frame, mask) {
       for (let k = 0; k < n; k++) {
         const i = samples[k] * 4,
           j = i + shift;
-        const e = Math.abs(a[i] - b[j]) + Math.abs(a[i + 1] - b[j + 1]) + Math.abs(a[i + 2] - b[j + 2]);
+        const e =
+          Math.abs(a[i] - b[j]) + Math.abs(a[i + 1] - b[j + 1]) + Math.abs(a[i + 2] - b[j + 2]);
         cost += Math.min(90, e);
         if (e > 60) bad++;
       }
@@ -407,6 +436,9 @@ export function repair(input, width, height, settings = {}, previous = null, don
     scores,
     borrowed: 0,
     repaired: 0,
+    flashPixels: 0,
+    staticPixels: 0,
+    finePixels: 0,
     protected: 0,
     donorAccepted: false,
     donorOffset: null,
@@ -453,7 +485,9 @@ export function repair(input, width, height, settings = {}, previous = null, don
       const u = Y[q - w],
         d = Y[q + w];
       const vertical =
-        (l - u) * (l - d) > 0 && Math.abs(u - d) < 39 && Math.min(Math.abs(l - u), Math.abs(l - d)) > 29;
+        (l - u) * (l - d) > 0 &&
+        Math.abs(u - d) < 39 &&
+        Math.min(Math.abs(l - u), Math.abs(l - d)) > 29;
       // Detect isolated bright/dark points. A wire usually has at least
       // one similar neighbour, unlike a salt-and-pepper impulse.
       const impulse =
@@ -512,7 +546,8 @@ export function repair(input, width, height, settings = {}, previous = null, don
         if (alt && (colourOnly || impulse || line || shift)) {
           const k = alt(x, y, p);
           if (k >= 0) {
-            const e = Math.abs(r - donor[k]) + Math.abs(g - donor[k + 1]) + Math.abs(b - donor[k + 2]);
+            const e =
+              Math.abs(r - donor[k]) + Math.abs(g - donor[k + 1]) + Math.abs(b - donor[k + 2]);
             const before = Math.abs(r - a[i]) + Math.abs(g - a[i + 1]) + Math.abs(b - a[i + 2]);
             if (e < 105 && e + 9 < before * 0.82) {
               r = donor[k];
@@ -592,5 +627,6 @@ export function repair(input, width, height, settings = {}, previous = null, don
       }
     }
   }
+  reduceInterference(a, w, h, s, previous, frame, report);
   return report;
 }

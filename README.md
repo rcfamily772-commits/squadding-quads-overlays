@@ -9,7 +9,7 @@
 
 ## Squadding Quads Tools
 
-[SQ DVR Rescue v0.0.1](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/) cleans analogue FPV recordings locally. Try the browser app or download the [Android test APK](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/SQ-DVR-Rescue-0.0.1.apk) or [ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/SQ-DVR-Rescue-Android.zip).
+[SQ DVR Rescue v0.0.2](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/) cleans analogue FPV recordings locally. Try the browser app or download the [Android test APK (separate install)](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/SQ-DVR-Rescue-0.0.2.apk) or [ZIP](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/SQ-DVR-Rescue-0.0.2-Android.zip). The [v0.0.1 APK](https://rcfamily772-commits.github.io/squadding-quads-overlays/dvr-rescue/SQ-DVR-Rescue-0.0.1.apk) is still available.
 
 [Updated Lua Scripts ELRS](https://rcfamily772-commits.github.io/squadding-quads-overlays/updated-lua-scripts-elrs/) · Grand Theft FPV, Wild West, Angry Karen, Black Label and Full on Wild for EdgeTX. Read the bench checks before use.
 
